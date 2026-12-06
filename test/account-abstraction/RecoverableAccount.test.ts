@@ -530,5 +530,18 @@ describe("RecoverableAccount", () => {
       await expect(account.connect(entryPointAccount).validateUserOp(userOp, userOpHash, 1n)).to.be.eventually
         .fulfilled;
     });
+
+    it("should return failure if signature is malformed", async () => {
+      const userOp = await getUserOp();
+
+      userOp.signature = (await getSignature(userOp)) + "00";
+
+      const userOpHash = await entryPoint.getUserOpHash(userOp);
+
+      await networkHelpers.impersonateAccount(await entryPoint.getAddress());
+      const entryPointAccount = await ethers.provider.getSigner(await entryPoint.getAddress());
+
+      expect(await account.connect(entryPointAccount).validateUserOp.staticCall(userOp, userOpHash, 0n)).to.equal(1n);
+    });
   });
 });

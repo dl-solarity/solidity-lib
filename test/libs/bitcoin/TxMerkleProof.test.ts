@@ -237,6 +237,32 @@ describe("TxMerkleProof", () => {
       ).to.be.false;
     });
 
+    it("should revert if the tx index does not match the proof", async () => {
+      const txid = "6bf363548b08aa8761e278be802a2d84b8e40daefe8150f9af7dd7b65a0de49f";
+      const rawProof =
+        "0100000038babc9586a5fcd60713573494f4377e7c401c33aa24729a4f6cff46000000004d5969c0d10dcce60868fee4d4de80ba5ef38abaeed8a75daa63e48c963d7b1950476f49ffff001d2d979137030000000294ccb10b934793fafb274abe797568b1292347dcf79ceba003101e57e559f4ba9fe40d5ab6d77daff95081feae0de4b8842d2a80be78e26187aa088b5463f36b010d";
+
+      const parser = new MerkleRawProofParser(txid, rawProof);
+
+      await expect(
+        txMerkleProof.verify(
+          parser.getSiblings(),
+          reverseBytes(merkleRoot586),
+          parser.getTxidReversed(),
+          parser.getTxIndex() + 4,
+        ),
+      ).to.be.revertedWithCustomError(txMerkleProof, "InvalidTxIndex");
+
+      await expect(
+        txMerkleProof.verify(
+          parser.getSiblings(),
+          reverseBytes(merkleRoot586),
+          parser.getTxidReversed(),
+          parser.getTxIndex() + 1,
+        ),
+      ).to.be.revertedWithCustomError(txMerkleProof, "InvalidTxIndex");
+    });
+
     it("should verify different transactions from a block with 2 593 transactions", async () => {
       const merkleRoot802368 = "7718a5c199d9a5b6ad3d1424db6d4212bbbc1cbfe573caf58f129d24e40b15eb";
 

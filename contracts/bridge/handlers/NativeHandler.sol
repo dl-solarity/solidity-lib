@@ -71,7 +71,7 @@ contract NativeHandler is IHandler {
 
         return
             keccak256(
-                abi.encodePacked(
+                abi.encode(
                     redeem_.amount,
                     redeem_.receiver,
                     redeem_.batch,

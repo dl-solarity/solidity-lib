@@ -104,7 +104,7 @@ contract ERC20Handler is IHandler {
 
         return
             keccak256(
-                abi.encodePacked(
+                abi.encode(
                     redeem_.token,
                     redeem_.amount,
                     redeem_.receiver,

@@ -64,5 +64,23 @@ describe("RSASSAPSS", () => {
 
       expect(await rsassapss.verifySha256(message, s, e, n)).to.be.false;
     });
+
+    describe("small leading byte modulus", () => {
+      const message = "0x0123456789";
+      const s =
+        "0x0329214c6c15606c802b1a1faf1b558e4051eefe629c19e8232ceab34820c33916d3cf1119daad59df3410f585c8e2e2ae311de0fc7699d67184e3fd3bc92d0759ce035200f717c9265d10cda89d32f64f5d6e39472ce3cd651e4e711cf09fadd9c4fe0d81fb6363520e14d11cd47423cc034ad3db08e25f4fc4daff38c76cbaa6497576a4a62f4b0bf884874a9a9aadf1caa345bb65069e9235b1631ab2f4bd90b3ebafb2e9b1918525e1ee0614bd1c7c3d22cba36d67dda2ec56ae48bcf0b9b2c9c47978a917e81eb064ad1e5074d55c897fbb8d487ea555286b6124812b7ba625f9941283362b1ac538739343ec7ebfbb06253a72ffdd45771ebb010b2bde";
+      const n =
+        "0x9fb77aef38a63872009b4c548c3665fcf569aeaaed01f9b951d956fb89e8a28f6752f814b1f234678455d5dc877400eae6d03aa18b7611f8ce81172b956c9bb61c541ff7ee7f40549c8b5be6e1ac3bd2ea5064f7e0962ca5a0fb5292336a7b227236badab12d22321935f595ee664e9901c46c14069a3e05d2c55122a8af3797afeaf8e15096e821bf00dbbde9dada4be662efc0db72d4d5f74a91a65d509d8e3a2099370685d03365ba4708dc9733fec0a8521629d8529764153444391c6f417ae7fb3277bafd3a0ac42b260f377b6e547acc09944d4a1d59645a646e27e63a83cf7ed3016fd1f77cf7ef447b217e52f76f23395e4ffc09bf3c067ec758cb1d";
+
+      it("should verify signature", async () => {
+        expect(await rsassapss.verifySha256(message, s, e, n)).to.be.true;
+      });
+
+      it("should not verify if s is not less than n", async () => {
+        const sPlusN = ethersLib.toBeHex(BigInt(s) + BigInt(n), 256);
+
+        expect(await rsassapss.verifySha256(message, sPlusN, e, n)).to.be.false;
+      });
+    });
   });
 });

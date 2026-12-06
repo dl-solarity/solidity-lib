@@ -52,7 +52,6 @@ contract MessageHandler is IHandler {
     ) external view virtual returns (bytes32) {
         MessageRedeemData memory redeem_ = abi.decode(redeemDetails_, (MessageRedeemData));
 
-        return
-            keccak256(abi.encodePacked(redeem_.batch, redeem_.nonce, network_, address(bridge_)));
+        return keccak256(abi.encode(redeem_.batch, redeem_.nonce, network_, address(bridge_)));
     }
 }
