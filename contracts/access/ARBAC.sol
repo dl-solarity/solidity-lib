@@ -278,7 +278,9 @@ abstract contract ARBAC is IRBAC, Initializable {
             _permissions.add(permissionsToAdd_[i]);
         }
 
-        _resources.add(resourceToAdd_);
+        if (_permissions.length() != 0) {
+            _resources.add(resourceToAdd_);
+        }
 
         emit AddedPermissions(role_, resourceToAdd_, permissionsToAdd_, allowed_);
     }

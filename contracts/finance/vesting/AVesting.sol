@@ -54,7 +54,7 @@ import {PRECISION} from "../../utils/Globals.sol";
  * Let's say you have 1000 tokens to vest; then the vested amount will be released as follows:
  * - 1 day: 0 tokens
  * - 2 days: 0 tokens
- * - 3 days: 0 tokens
+ * - 3 days: 150 tokens
  * - 4 days: 200 tokens
  * - 5 days: 250 tokens
  * ...
@@ -67,6 +67,9 @@ import {PRECISION} from "../../utils/Globals.sol";
  * For the creation of exponential vesting, the exponent should be set to a value greater than 1.
  *
  * It's not possible to create a schedule with an exponent equal to 0.
+ *
+ * IMPORTANT
+ * The contract does not check that it holds enough tokens to pay out the vestings: they must be funded separately.
  */
 abstract contract AVesting is Initializable {
     using Math for uint256;

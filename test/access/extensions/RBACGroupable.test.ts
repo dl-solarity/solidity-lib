@@ -157,6 +157,12 @@ describe("RBACGroupable", () => {
             .withArgs();
         });
 
+        it("should revert if the default group is provided", async () => {
+          await expect(rbac.addUserToGroups(SECOND.address, [GROUP_ROLES01, GROUP_DEFAULT]))
+            .to.be.revertedWithCustomError(rbac, "GroupIsDefault")
+            .withArgs();
+        });
+
         it("should add the user to groups if all conditions are met", async () => {
           const tx = await rbac.addUserToGroups(SECOND.address, [GROUP_ROLES01, GROUP_ROLES12]);
 

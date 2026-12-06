@@ -53,6 +53,12 @@ describe("RBAC", () => {
       expect(allowedPerms).to.deep.equal([["resource", ["permission1", "permission2"]]]);
     });
 
+    it("should not add a resource without permissions to role", async () => {
+      await rbac.addPermissionsToRole("ROLE", [{ resource: "resource", permissions: [] }], true);
+
+      expect((await rbac.getRolePermissions("ROLE"))[0]).to.deep.equal([]);
+    });
+
     it("should add disallowed permissions to role", async () => {
       let disallowedPerms = (await rbac.getRolePermissions("ROLE"))[1];
 

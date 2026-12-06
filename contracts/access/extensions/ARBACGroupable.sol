@@ -35,6 +35,7 @@ abstract contract ARBACGroupable is IRBACGroupable, ARBAC {
         0xab4e470bc6d8bd03e03e00893f3fb3421c681ca906b5526a977b18200157a08e;
 
     error EmptyGroups();
+    error GroupIsDefault();
 
     /**
      * @notice The initialization function
@@ -210,6 +211,8 @@ abstract contract ARBACGroupable is IRBACGroupable, ARBAC {
         ARBACGroupableStorage storage $ = _getARBACGroupableStorage();
 
         for (uint256 i = 0; i < groupsToAddTo_.length; ++i) {
+            if (bytes(groupsToAddTo_[i]).length == 0) revert GroupIsDefault();
+
             $.userGroups[who_].add(groupsToAddTo_[i]);
         }
 
