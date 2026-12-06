@@ -11,6 +11,7 @@
 - Fixed `RecoverableAccount` revert on malformed signatures.
 - Fixed `CartesianMerkleTree` forged exclusion proofs by adding `nonExistenceChild` to the `Proof` struct.
 - Fixed `SparseMerkleTree` `processProof` accepting exclusion proofs of existing keys and `getNodeByKey` excessive gas usage.
+- Fixed `IncrementalMerkleTree` proof verification accepting inner nodes by hashing the element internally and capped `setHeight` at 256.
 - Optimized `ECDSA384` and `ECDSA512` for Fusaka by switching to Jacobian coordinates.
 - Optimized `U512` `redadd` and `redsub` functions.
 - Optimized `Schnorr256` verification with a single Strauss-Shamir multiplication.
