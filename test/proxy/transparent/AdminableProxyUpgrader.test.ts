@@ -44,6 +44,19 @@ describe("AdminableProxyUpgrader", () => {
         .to.be.revertedWithCustomError(adminableProxyUpgrader, "OwnableUnauthorizedAccount")
         .withArgs(SECOND);
     });
+
+    it("should forward value to the upgrade call", async () => {
+      const provider = await ethers.deployContract("RecoveryProviderMock");
+      const data = provider.interface.encodeFunctionData("unsubscribe");
+
+      await expect(
+        adminableProxyUpgrader.upgrade(await proxy.getAddress(), await provider.getAddress(), data, { value: 1 }),
+      ).to.changeEtherBalance(ethers, proxy, 1);
+
+      expect(await adminableProxyUpgrader.getImplementation(await proxy.getAddress())).to.equal(
+        await provider.getAddress(),
+      );
+    });
   });
 
   describe("getImplementation", () => {

@@ -18,7 +18,7 @@ pragma solidity ^0.8.21;
  *
  *     function __ProtectedERC20_init(
  *         string memory name_,
- *         string memory symbol_,
+ *         string memory symbol_
  *     ) external initializer onlyDeployer {
  *         __ERC20_init(name_, symbol_);
  *     }

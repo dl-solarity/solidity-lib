@@ -6,6 +6,10 @@ import {AMultiOwnable} from "../../access/AMultiOwnable.sol";
 
 /**
  * @notice The MultiOwnable preset of ContractsRegistry
+ *
+ * IMPORTANT:
+ * The initialization is not access controlled and sets the caller as the owner. Initialize the registry
+ * in the deployment transaction, e.g. via the proxy constructor data, otherwise the initialization may be front-run.
  */
 contract MultiOwnableContractsRegistry is AContractsRegistry, AMultiOwnable {
     /**
@@ -108,7 +112,7 @@ contract MultiOwnableContractsRegistry is AContractsRegistry, AMultiOwnable {
 
     /**
      * @notice The function to remove the contract from the registry
-     * @param name_ the the associative name of the contract to remove
+     * @param name_ the associative name of the contract to remove
      */
     function removeContract(string calldata name_) external onlyOwner {
         _removeContract(name_);

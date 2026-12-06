@@ -7,6 +7,10 @@ import {APoolContractsRegistry} from "../../../contracts-registry/pools/APoolCon
 
 /**
  * @notice The Ownable preset of PoolContractsRegistry
+ *
+ * IMPORTANT:
+ * The initialization is not access controlled and sets the caller as the owner. Initialize the registry
+ * in the deployment transaction, e.g. via `addProxyContractAndCall`, otherwise the initialization may be front-run.
  */
 abstract contract AOwnablePoolContractsRegistry is APoolContractsRegistry, OwnableUpgradeable {
     /**

@@ -13,6 +13,10 @@ import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
  *
  * With this library there is no need to create many different interfaces for each circuit.
  * Moreover, the library functions accept dynamic arrays of public signals, so you don't need to convert them manually to static ones.
+ *
+ * IMPORTANT:
+ * Groth16 proofs are malleable. Do not use the proofs as unique identifiers (e.g. nullifiers),
+ * the uniqueness must be enforced via the public signals.
  */
 library Groth16VerifierHelper {
     using Strings for uint256;
