@@ -43,6 +43,8 @@ describe("IndexedMerkleTree", () => {
     expect(contractProof.index).to.be.eq(localProof.index);
     expect(contractProof.value).to.be.eq(localProof.value);
     expect(contractProof.nextLeafIndex).to.be.eq(localProof.nextLeafIndex);
+    expect(contractProof.nextLeafValue).to.be.eq(localProof.nextLeafValue);
+    expect(contractProof.nonExistenceValue).to.be.eq(localProof.nonExistenceValue);
     expect(contractProof.siblings).to.be.deep.eq(localProof.siblings);
   }
 
@@ -82,7 +84,7 @@ describe("IndexedMerkleTree", () => {
     indexedMT = await ethers.deployContract("IndexedMerkleTreeMock", {
       libraries: {
         PoseidonUnit2L: await (await getPoseidon(ethers, 2)).getAddress(),
-        PoseidonUnit4L: await (await getPoseidon(ethers, 4)).getAddress(),
+        PoseidonUnit5L: await (await getPoseidon(ethers, 5)).getAddress(),
       },
     });
 
@@ -107,6 +109,7 @@ describe("IndexedMerkleTree", () => {
           index: 0n,
           isActive: true,
           nextIndex: 0n,
+          nextValue: encodeBytes32Value(0n),
           value: ethers.ZeroHash,
         });
 
@@ -151,6 +154,7 @@ describe("IndexedMerkleTree", () => {
             index: currentIndex,
             value: encodeBytes32Value(value),
             nextIndex: 0n,
+            nextValue: encodeBytes32Value(0n),
             isActive: true,
           });
           expect(await indexedMT.getNodeHashUint(currentIndex, LEAVES_LEVEL)).to.be.eq(leafHash);
@@ -164,6 +168,7 @@ describe("IndexedMerkleTree", () => {
             index: lowLeafIndex,
             value: encodeBytes32Value(lowLeafValue),
             nextIndex: currentIndex,
+            nextValue: encodeBytes32Value(value),
             isActive: true,
           });
           expect(await indexedMT.getNodeHashUint(lowLeafIndex, LEAVES_LEVEL)).to.be.eq(lowLeafNewHash);
@@ -222,7 +227,7 @@ describe("IndexedMerkleTree", () => {
         const newIndexedMT = await ethers.deployContract("IndexedMerkleTreeMock", {
           libraries: {
             PoseidonUnit2L: await (await getPoseidon(ethers, 2)).getAddress(),
-            PoseidonUnit4L: await (await getPoseidon(ethers, 4)).getAddress(),
+            PoseidonUnit5L: await (await getPoseidon(ethers, 5)).getAddress(),
           },
         });
 
@@ -336,7 +341,7 @@ describe("IndexedMerkleTree", () => {
         const newIndexedMT = await ethers.deployContract("IndexedMerkleTreeMock", {
           libraries: {
             PoseidonUnit2L: await (await getPoseidon(ethers, 2)).getAddress(),
-            PoseidonUnit4L: await (await getPoseidon(ethers, 4)).getAddress(),
+            PoseidonUnit5L: await (await getPoseidon(ethers, 5)).getAddress(),
           },
         });
         const newLocalIndexedMT = IndexedMerkleTree.buildMerkleTree();
@@ -387,6 +392,12 @@ describe("IndexedMerkleTree", () => {
           .withArgs(index, invalidLowLeafIndex);
       });
 
+      it("should get exception if the new value breaks the order in place", async () => {
+        await expect(indexedMT.updateUint(2n, 3n, 25n, 3n))
+          .to.be.revertedWithCustomError(indexedMT, "InvalidLowLeaf")
+          .withArgs(3n, 25n);
+      });
+
       it("should get exception if pas invalid new low index", async () => {
         const index = 1n;
         const lowLeafIndex = 4n;
@@ -433,7 +444,7 @@ describe("IndexedMerkleTree", () => {
         const newIndexedMT = await ethers.deployContract("IndexedMerkleTreeMock", {
           libraries: {
             PoseidonUnit2L: await (await getPoseidon(ethers, 2)).getAddress(),
-            PoseidonUnit4L: await (await getPoseidon(ethers, 4)).getAddress(),
+            PoseidonUnit5L: await (await getPoseidon(ethers, 5)).getAddress(),
           },
         });
         const newLocalIndexedMT = IndexedMerkleTree.buildMerkleTree();
@@ -483,7 +494,7 @@ describe("IndexedMerkleTree", () => {
         const newIndexedMT = await ethers.deployContract("IndexedMerkleTreeMock", {
           libraries: {
             PoseidonUnit2L: await (await getPoseidon(ethers, 2)).getAddress(),
-            PoseidonUnit4L: await (await getPoseidon(ethers, 4)).getAddress(),
+            PoseidonUnit5L: await (await getPoseidon(ethers, 5)).getAddress(),
           },
         });
         const newLocalIndexedMT = IndexedMerkleTree.buildMerkleTree();
@@ -567,11 +578,22 @@ describe("IndexedMerkleTree", () => {
         expect(await indexedMT.processProof(proof)).to.be.eq(localIndexedMerkleTree.getRoot());
       });
 
+      it("should not verify exclusion proof of an existing value", async () => {
+        const index = 1n;
+        const proof = localIndexedMerkleTree.getProof(index, encodeBytes32Value(values[Number(index)] + 1n));
+
+        expect(await indexedMT.verifyProofUint(proof)).to.be.true;
+
+        proof.nonExistenceValue = proof.nextLeafValue;
+
+        expect(await indexedMT.verifyProofUint(proof)).to.be.false;
+      });
+
       it("should correctly verify inclusion proofs with the random tree elements", async () => {
         const newIndexedMT = await ethers.deployContract("IndexedMerkleTreeMock", {
           libraries: {
             PoseidonUnit2L: await (await getPoseidon(ethers, 2)).getAddress(),
-            PoseidonUnit4L: await (await getPoseidon(ethers, 4)).getAddress(),
+            PoseidonUnit5L: await (await getPoseidon(ethers, 5)).getAddress(),
           },
         });
         const newLocalIndexedMT = IndexedMerkleTree.buildMerkleTree();
@@ -608,7 +630,7 @@ describe("IndexedMerkleTree", () => {
         const newIndexedMT = await ethers.deployContract("IndexedMerkleTreeMock", {
           libraries: {
             PoseidonUnit2L: await (await getPoseidon(ethers, 2)).getAddress(),
-            PoseidonUnit4L: await (await getPoseidon(ethers, 4)).getAddress(),
+            PoseidonUnit5L: await (await getPoseidon(ethers, 5)).getAddress(),
           },
         });
         const newLocalIndexedMT = IndexedMerkleTree.buildMerkleTree();
@@ -675,6 +697,7 @@ describe("IndexedMerkleTree", () => {
           index: 0n,
           isActive: true,
           nextIndex: 0n,
+          nextValue: encodeBytes32Value(0n),
           value: ethers.ZeroHash,
         });
 
@@ -827,6 +850,7 @@ describe("IndexedMerkleTree", () => {
           index: 0n,
           isActive: true,
           nextIndex: 0n,
+          nextValue: encodeBytes32Value(0n),
           value: ethers.ZeroHash,
         });
 
@@ -883,7 +907,7 @@ describe("IndexedMerkleTree", () => {
         const indexedMT = await ethers.deployContract("IndexedMerkleTreeMock", {
           libraries: {
             PoseidonUnit2L: await (await getPoseidon(ethers, 2)).getAddress(),
-            PoseidonUnit4L: await (await getPoseidon(ethers, 4)).getAddress(),
+            PoseidonUnit5L: await (await getPoseidon(ethers, 5)).getAddress(),
           },
         });
         const localIndexedMT = IndexedMerkleTree.buildMerkleTree(undefined, hashNodePoseidon, hashIndexedLeafPoseidon);
@@ -1045,6 +1069,7 @@ describe("IndexedMerkleTree", () => {
           index: 0n,
           isActive: true,
           nextIndex: 0n,
+          nextValue: encodeBytes32Value(0n),
           value: ethers.ZeroHash,
         });
 
@@ -1101,7 +1126,7 @@ describe("IndexedMerkleTree", () => {
         const indexedMT = await ethers.deployContract("IndexedMerkleTreeMock", {
           libraries: {
             PoseidonUnit2L: await (await getPoseidon(ethers, 2)).getAddress(),
-            PoseidonUnit4L: await (await getPoseidon(ethers, 4)).getAddress(),
+            PoseidonUnit5L: await (await getPoseidon(ethers, 5)).getAddress(),
           },
         });
         const localIndexedMT = IndexedMerkleTree.buildMerkleTree(undefined, hashNodePoseidon, hashIndexedLeafPoseidon);

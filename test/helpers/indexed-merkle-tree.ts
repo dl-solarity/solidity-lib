@@ -18,6 +18,7 @@ export interface IndexedLeafData {
   index: bigint;
   value: string;
   nextIndex: bigint;
+  nextValue: string;
   isActive: boolean;
 }
 
@@ -33,6 +34,8 @@ export interface Proof {
   index: bigint;
   value: string;
   nextLeafIndex: bigint;
+  nextLeafValue: string;
+  nonExistenceValue: string;
 }
 
 export const LEAVES_LEVEL = 0n;
@@ -46,8 +49,8 @@ export function hashNodePoseidon(leftChild: string, rightChild: string): string 
 
 export function hashIndexedLeafPoseidon(leafData: IndexedLeafData): string {
   const encodedData = ethers.AbiCoder.defaultAbiCoder().encode(
-    ["bool", "uint256", "bytes32", "uint256"],
-    [leafData.isActive, leafData.index, leafData.value, leafData.nextIndex],
+    ["bool", "uint256", "bytes32", "uint256", "bytes32"],
+    [leafData.isActive, leafData.index, leafData.value, leafData.nextIndex, leafData.nextValue],
   );
 
   return poseidonHash(encodedData);
@@ -61,8 +64,8 @@ export function hashNode(leftChild: string, rightChild: string): string {
 
 export function hashIndexedLeaf(leafData: IndexedLeafData): string {
   const encodedData = ethers.AbiCoder.defaultAbiCoder().encode(
-    ["bool", "uint256", "bytes32", "uint256"],
-    [leafData.isActive, leafData.index, leafData.value, leafData.nextIndex],
+    ["bool", "uint256", "bytes32", "uint256", "bytes32"],
+    [leafData.isActive, leafData.index, leafData.value, leafData.nextIndex, leafData.nextValue],
   );
 
   return ethers.keccak256(encodedData);
@@ -95,6 +98,7 @@ export class IndexedMerkleTree {
           index: 0n,
           value: encodeBytes32Value(0n),
           nextIndex: 0n,
+          nextValue: encodeBytes32Value(0n),
           isActive: true,
         },
       ],
@@ -147,8 +151,8 @@ export class IndexedMerkleTree {
     const newLeafIndex = currentLeavesCount;
     const nextLeafIndex = this.getLeafData(lowLeafIndex).nextLeafIndex;
 
-    this._updateNextLeafIndex(lowLeafIndex, newLeafIndex);
     this._pushLeaf(newLeafIndex, { value: value, nextLeafIndex: nextLeafIndex });
+    this._updateNextLeafIndex(lowLeafIndex, newLeafIndex);
 
     return newLeafIndex;
   }
@@ -180,6 +184,7 @@ export class IndexedMerkleTree {
       this._updateNextLeafIndex(newLowLeafIndex, indexToUpdate);
       this._updateNextLeafIndex(indexToUpdate, nextLeafIndex);
     } else {
+      this._updateMerkleHashes(currentLowLeafIndex);
       this._updateMerkleHashes(indexToUpdate);
     }
   }
@@ -228,6 +233,8 @@ export class IndexedMerkleTree {
       index: index,
       value: leafData.value,
       nextLeafIndex: leafData.nextLeafIndex,
+      nextLeafValue: this.leavesData[leafData.nextLeafIndex.toString()].value,
+      nonExistenceValue: leafExists ? encodeBytes32Value(0n) : value,
     };
   }
 
@@ -236,9 +243,20 @@ export class IndexedMerkleTree {
   }
 
   public processProof(proof: Proof): string {
+    if (
+      !proof.existence &&
+      !(
+        this._cmpValues(proof.value, proof.nonExistenceValue) == -1 &&
+        (proof.nextLeafIndex == ZERO_IDX || this._cmpValues(proof.nextLeafValue, proof.nonExistenceValue) == 1)
+      )
+    ) {
+      return ethers.ZeroHash;
+    }
+
     let computedHash = this.hashLeafFn({
       index: proof.index,
       nextIndex: proof.nextLeafIndex,
+      nextValue: proof.nextLeafValue,
       value: proof.value,
       isActive: true,
     });
@@ -335,14 +353,7 @@ export class IndexedMerkleTree {
       let currentLevelNodeHash: string;
 
       if (level == LEAVES_LEVEL) {
-        const leafData = this.getLeafData(levelIndex);
-
-        currentLevelNodeHash = this.hashLeafFn({
-          index: levelIndex,
-          value: leafData.value,
-          nextIndex: leafData.nextLeafIndex,
-          isActive: true,
-        });
+        currentLevelNodeHash = this._hashLeaf(levelIndex);
       } else {
         currentLevelNodeHash = this._calculateNodeHash(levelIndex, level);
       }
@@ -362,12 +373,7 @@ export class IndexedMerkleTree {
       let currentLevelNodeHash: string;
 
       if (level == LEAVES_LEVEL) {
-        currentLevelNodeHash = this.hashLeafFn({
-          index: levelIndex,
-          value: leafData.value,
-          nextIndex: leafData.nextLeafIndex,
-          isActive: true,
-        });
+        currentLevelNodeHash = this._hashLeaf(levelIndex);
       } else {
         currentLevelNodeHash = this._calculateNodeHash(levelIndex, level);
       }
@@ -389,6 +395,7 @@ export class IndexedMerkleTree {
       index: ZERO_IDX,
       value: encodeBytes32Value(0n),
       nextIndex: ZERO_IDX,
+      nextValue: encodeBytes32Value(0n),
       isActive: false,
     });
     this.zeroHashesCache.push(currentHash);
@@ -397,6 +404,18 @@ export class IndexedMerkleTree {
       currentHash = this.hashNodeFn(currentHash, currentHash);
       this.zeroHashesCache.push(currentHash);
     }
+  }
+
+  private _hashLeaf(index: bigint): string {
+    const leafData = this.leavesData[index.toString()];
+
+    return this.hashLeafFn({
+      index: index,
+      value: leafData.value,
+      nextIndex: leafData.nextLeafIndex,
+      nextValue: this.leavesData[leafData.nextLeafIndex.toString()].value,
+      isActive: true,
+    });
   }
 
   private _createLeafLevel(leavesData: IndexedLeafData[]): string[] {

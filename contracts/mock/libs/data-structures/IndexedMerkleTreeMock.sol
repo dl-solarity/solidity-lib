@@ -8,8 +8,8 @@ library PoseidonUnit2L {
     function poseidon(uint256[2] calldata) public pure returns (uint256) {}
 }
 
-library PoseidonUnit4L {
-    function poseidon(uint256[4] calldata) public pure returns (uint256) {}
+library PoseidonUnit5L {
+    function poseidon(uint256[5] calldata) public pure returns (uint256) {}
 }
 
 contract IndexedMerkleTreeMock {
@@ -32,15 +32,15 @@ contract IndexedMerkleTreeMock {
     }
 
     function setUintPoseidonHasher() external {
-        _uintTree.setHashers(IndexedMerkleTree.HashFunctions({hash2: _hash2, hash4: _hash4}));
+        _uintTree.setHashers(IndexedMerkleTree.HashFunctions({hash2: _hash2, hash5: _hash5}));
     }
 
     function setBytes32PoseidonHasher() external {
-        _bytes32Tree.setHashers(IndexedMerkleTree.HashFunctions({hash2: _hash2, hash4: _hash4}));
+        _bytes32Tree.setHashers(IndexedMerkleTree.HashFunctions({hash2: _hash2, hash5: _hash5}));
     }
 
     function setAddressPoseidonHasher() external {
-        _addressTree.setHashers(IndexedMerkleTree.HashFunctions({hash2: _hash2, hash4: _hash4}));
+        _addressTree.setHashers(IndexedMerkleTree.HashFunctions({hash2: _hash2, hash5: _hash5}));
     }
 
     function addUint(uint256 value_, uint256 lowLeafIndex_) external returns (uint256) {
@@ -129,7 +129,7 @@ contract IndexedMerkleTreeMock {
         return
             IndexedMerkleTree.processProof(
                 proof_,
-                IndexedMerkleTree.HashFunctions({hash2: _hash2, hash4: _hash4})
+                IndexedMerkleTree.HashFunctions({hash2: _hash2, hash5: _hash5})
             );
     }
 
@@ -227,20 +227,22 @@ contract IndexedMerkleTreeMock {
         return bytes32(PoseidonUnit2L.poseidon([uint256(element1_), uint256(element2_)]));
     }
 
-    function _hash4(
+    function _hash5(
         bytes32 element1_,
         bytes32 element2_,
         bytes32 element3_,
-        bytes32 element4_
+        bytes32 element4_,
+        bytes32 element5_
     ) internal pure returns (bytes32) {
         return
             bytes32(
-                PoseidonUnit4L.poseidon(
+                PoseidonUnit5L.poseidon(
                     [
                         uint256(element1_),
                         uint256(element2_),
                         uint256(element3_),
-                        uint256(element4_)
+                        uint256(element4_),
+                        uint256(element5_)
                     ]
                 )
             );
