@@ -21,6 +21,7 @@
 - Fixed `Diamond` accepting facets and init contracts without code.
 - Added EIP-2535 compatible `address(0)` facet support to `Diamond` remove action.
 - Added names and implementations length check to `APoolContractsRegistry` `_setNewImplementations`.
+- Fixed `TxParser` `isTransaction` reverting on malformed data and added version 3 (TRUC) transactions support.
 - Optimized `ECDSA384` and `ECDSA512` for Fusaka by switching to Jacobian coordinates.
 - Optimized `U512` `redadd` and `redsub` functions.
 - Optimized `Schnorr256` verification with a single Strauss-Shamir multiplication.
