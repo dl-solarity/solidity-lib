@@ -10,6 +10,7 @@
 - Fixed `TxMerkleProof` transaction index malleability.
 - Fixed `RecoverableAccount` revert on malformed signatures.
 - Fixed `CartesianMerkleTree` forged exclusion proofs by adding `nonExistenceChild` to the `Proof` struct.
+- Fixed `SparseMerkleTree` `processProof` accepting exclusion proofs of existing keys and `getNodeByKey` excessive gas usage.
 - Optimized `ECDSA384` and `ECDSA512` for Fusaka by switching to Jacobian coordinates.
 - Optimized `U512` `redadd` and `redsub` functions.
 - Optimized `Schnorr256` verification with a single Strauss-Shamir multiplication.

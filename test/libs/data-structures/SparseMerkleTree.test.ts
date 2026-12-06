@@ -435,6 +435,13 @@ describe("SparseMerkleTree", () => {
       expect(await merkleTree.verifyUintProof(inclusionProof)).to.be.true;
       expect(await merkleTree.processProof(inclusionProof)).to.be.eq(inclusionProof[0]);
 
+      const forgedExclusionProof = [...inclusionProof];
+      forgedExclusionProof[2] = false;
+      forgedExclusionProof[5] = true;
+      forgedExclusionProof[6] = inclusionProof[3];
+      forgedExclusionProof[7] = inclusionProof[4];
+      expect(await merkleTree.processProof(forgedExclusionProof)).to.be.eq(ethers.ZeroHash);
+
       inclusionProof[0] = inclusionProof[3];
       expect(await merkleTree.verifyUintProof(inclusionProof)).to.be.false;
 
