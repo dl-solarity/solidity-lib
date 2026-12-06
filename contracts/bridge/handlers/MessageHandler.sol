@@ -28,6 +28,8 @@ contract MessageHandler is IHandler {
      * @inheritdoc IHandler
      */
     function dispatch(bytes calldata dispatchDetails_) external payable virtual {
+        if (msg.value != 0) revert NonZeroValue();
+
         MessageDispatchData memory dispatch_ = abi.decode(dispatchDetails_, (MessageDispatchData));
 
         emit DispatchedMessage(dispatch_.network, dispatch_.batch);

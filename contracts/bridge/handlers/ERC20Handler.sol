@@ -17,6 +17,9 @@ import {IERC20Crosschain} from "../../interfaces/bridge/tokens/IERC20Crosschain.
  *
  * The handler is also suitable for bridged USDC tokens, utilizing their interface
  * (https://github.com/circlefin/stablecoin-evm/blob/master/doc/bridged_USDC_standard.md).
+ *
+ * IMPORTANT:
+ * Fee-on-transfer and rebasing tokens are not supported in the "liquidity pool" method.
  */
 contract ERC20Handler is IHandler {
     using SafeERC20 for IERC20Crosschain;
@@ -118,6 +121,7 @@ contract ERC20Handler is IHandler {
     }
 
     function _dispatch(ERC20DispatchData memory dispatch_) internal virtual {
+        if (msg.value != 0) revert NonZeroValue();
         if (dispatch_.token == address(0)) revert ZeroToken();
         if (dispatch_.amount == 0) revert ZeroAmount();
 

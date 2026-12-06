@@ -7,6 +7,7 @@ pragma solidity ^0.8.21;
 interface IBridge {
     error InvalidSigner(address signer);
     error InvalidSigners();
+    error InvalidHandlers();
     error DuplicateSigner(address signer);
     error ThresholdNotMet(uint256 signers);
     error ThresholdIsZero();
