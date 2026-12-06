@@ -7,6 +7,7 @@
 - Fixed `TxMerkleProof` transaction index malleability.
 - Fixed `RecoverableAccount` revert on malformed signatures.
 - Switched bridge handlers operation hashes from `abi.encodePacked` to `abi.encode`.
+- Updated dependencies: OpenZeppelin `5.6.1`, solady `0.1.27`, Hardhat `3.24.0`.
 
 ## [3.3.3]
 

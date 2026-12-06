@@ -412,12 +412,10 @@ library IncrementalMerkleTree {
     }
 
     function _add(IMT storage tree, bytes32 element_) private {
-        function(bytes32) view returns (bytes32) hash1_ = tree.isCustomHasherSet
-            ? tree.hash1
-            : _hash1;
-        function(bytes32, bytes32) view returns (bytes32) hash2_ = tree.isCustomHasherSet
-            ? tree.hash2
-            : _hash2;
+        function(bytes32) view returns (bytes32) hash1_ =
+            tree.isCustomHasherSet ? tree.hash1 : _hash1;
+        function(bytes32, bytes32) view returns (bytes32) hash2_ =
+            tree.isCustomHasherSet ? tree.hash2 : _hash2;
 
         bytes32 resultValue_ = hash1_(element_);
 
@@ -447,12 +445,10 @@ library IncrementalMerkleTree {
     }
 
     function _root(IMT storage tree) private view returns (bytes32) {
-        function(bytes32) view returns (bytes32) hash1_ = tree.isCustomHasherSet
-            ? tree.hash1
-            : _hash1;
-        function(bytes32, bytes32) view returns (bytes32) hash2_ = tree.isCustomHasherSet
-            ? tree.hash2
-            : _hash2;
+        function(bytes32) view returns (bytes32) hash1_ =
+            tree.isCustomHasherSet ? tree.hash1 : _hash1;
+        function(bytes32, bytes32) view returns (bytes32) hash2_ =
+            tree.isCustomHasherSet ? tree.hash2 : _hash2;
 
         uint256 treeHeight_ = tree.branches.length;
 
@@ -490,9 +486,8 @@ library IncrementalMerkleTree {
         bytes32 leaf_,
         bytes32 root_
     ) private view returns (bool) {
-        function(bytes32, bytes32) view returns (bytes32) hash2_ = tree.isCustomHasherSet
-            ? tree.hash2
-            : _hash2;
+        function(bytes32, bytes32) view returns (bytes32) hash2_ =
+            tree.isCustomHasherSet ? tree.hash2 : _hash2;
 
         return _processProof(hash2_, siblings_, directionBits, leaf_) == root_;
     }
@@ -528,12 +523,10 @@ library IncrementalMerkleTree {
         IMT storage tree,
         uint256 height_
     ) private view returns (bytes32[] memory) {
-        function(bytes32) view returns (bytes32) hash1_ = tree.isCustomHasherSet
-            ? tree.hash1
-            : _hash1;
-        function(bytes32, bytes32) view returns (bytes32) hash2_ = tree.isCustomHasherSet
-            ? tree.hash2
-            : _hash2;
+        function(bytes32) view returns (bytes32) hash1_ =
+            tree.isCustomHasherSet ? tree.hash1 : _hash1;
+        function(bytes32, bytes32) view returns (bytes32) hash2_ =
+            tree.isCustomHasherSet ? tree.hash2 : _hash2;
 
         bytes32[] memory zeroHashes_ = new bytes32[](height_);
 

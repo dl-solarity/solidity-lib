@@ -934,13 +934,13 @@ library IndexedMerkleTree {
         uint256 parentIndex_ = index_;
 
         for (uint256 i = 0; i < proof_.siblings.length; ++i) {
-            uint256 currentLevelIndex_ = parentIndex_ % 2 == 0
-                ? parentIndex_ + 1
-                : parentIndex_ - 1;
+            uint256 currentLevelIndex_ =
+                parentIndex_ % 2 == 0 ? parentIndex_ + 1 : parentIndex_ - 1;
 
-            proof_.siblings[i] = currentLevelIndex_ < _getLevelNodesCount(tree, i)
-                ? tree.nodes[i][currentLevelIndex_]
-                : _getZeroNodeHash(i, hashFunctions_);
+            proof_.siblings[i] =
+                currentLevelIndex_ < _getLevelNodesCount(tree, i)
+                    ? tree.nodes[i][currentLevelIndex_]
+                    : _getZeroNodeHash(i, hashFunctions_);
 
             parentIndex_ /= 2;
         }
@@ -1034,9 +1034,10 @@ library IndexedMerkleTree {
         uint256 rightChild_ = index_ * 2 + 1;
 
         bytes32 leftChildHash_ = _getNodeHash(tree, leftChild_, childrenLevel_);
-        bytes32 rightChildHash_ = rightChild_ < _getLevelNodesCount(tree, childrenLevel_)
-            ? _getNodeHash(tree, rightChild_, childrenLevel_)
-            : _getZeroNodeHash(childrenLevel_, hashFunctions_);
+        bytes32 rightChildHash_ =
+            rightChild_ < _getLevelNodesCount(tree, childrenLevel_)
+                ? _getNodeHash(tree, rightChild_, childrenLevel_)
+                : _getZeroNodeHash(childrenLevel_, hashFunctions_);
 
         return _hashNode(leftChildHash_, rightChildHash_, hashFunctions_.hash2);
     }

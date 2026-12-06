@@ -5,7 +5,7 @@ import { Reverter } from "@test-helpers";
 
 import type { EC256Mock } from "@ethers-v6";
 
-import { secp256k1 } from "@noble/curves/secp256k1";
+import { secp256k1 } from "@noble/curves/secp256k1.js";
 
 const { ethers, networkHelpers } = await hre.network.connect();
 

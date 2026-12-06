@@ -181,7 +181,7 @@ library ECDSA384 {
             uint256 mask1_;
             uint256 mask2_;
 
-            for (uint256 bit = 3; bit <= 386; ) {
+            for (uint256 bit = 3; bit <= 386;) {
                 if (bit <= 384) {
                     mask1_ = _getWord(scalar1_, 384 - bit);
                     mask2_ = _getWord(scalar2_, 384 - bit);

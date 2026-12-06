@@ -66,9 +66,10 @@ library TxMerkleProof {
         for (uint256 i = 0; i < proofLength_; ++i) {
             if (txIndex_ & 1 == 1 && proof_[i] == computedHash_) revert InvalidTxIndex();
 
-            pair_ = txIndex_ & 1 == 0
-                ? abi.encodePacked(computedHash_, proof_[i])
-                : abi.encodePacked(proof_[i], computedHash_);
+            pair_ =
+                txIndex_ & 1 == 0
+                    ? abi.encodePacked(computedHash_, proof_[i])
+                    : abi.encodePacked(proof_[i], computedHash_);
 
             /*
              * Check that the node is not a transaction to mitigate an insertion attack.

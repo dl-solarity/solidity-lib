@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
+    "rootDir": "./",
     "target": "es2022",
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "baseUrl": "./",
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
