@@ -20,6 +20,7 @@
 - Optimized `EC256` `jEqual` and `ED256` `pEqual` by removing modular inversions.
 - Optimized `EC256` and `ED256` Shamir multiplications by accumulating the result in place.
 - Optimized `AvlTree` insertion by skipping the comparator call on empty nodes.
+- Optimized `DynamicSet` `add` by hashing the value once.
 
 ## [3.3.3]
 
