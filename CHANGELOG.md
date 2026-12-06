@@ -18,6 +18,7 @@
 - Fixed `Vector` memory corruption on oversized `new` lengths.
 - Fixed `ARBACGroupable` explicit default group membership bypassing `toggleDefaultGroup` and `ARBAC` registering resources without permissions.
 - Hardened `ABridge` by enforcing unique signer top bytes on addition, checking handlers length on init, and rejecting value in `ERC20Handler` and `MessageHandler` dispatches.
+- Added names and implementations length check to `APoolContractsRegistry` `_setNewImplementations`.
 - Optimized `ECDSA384` and `ECDSA512` for Fusaka by switching to Jacobian coordinates.
 - Optimized `U512` `redadd` and `redsub` functions.
 - Optimized `Schnorr256` verification with a single Strauss-Shamir multiplication.
