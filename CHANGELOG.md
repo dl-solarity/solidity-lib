@@ -14,6 +14,7 @@
 - Fixed `IncrementalMerkleTree` proof verification accepting inner nodes by hashing the element internally and capped `setHeight` at 256.
 - Fixed `IndexedMerkleTree` `update` breaking the leaves order when the low leaf is unchanged.
 - Fixed `IndexedMerkleTree` exclusion proofs verification by committing the next leaf value. Switched leaf hashing from `hash4` to `hash5`.
+- Fixed `Vector` memory corruption on oversized `new` lengths.
 - Optimized `ECDSA384` and `ECDSA512` for Fusaka by switching to Jacobian coordinates.
 - Optimized `U512` `redadd` and `redsub` functions.
 - Optimized `Schnorr256` verification with a single Strauss-Shamir multiplication.

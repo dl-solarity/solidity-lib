@@ -148,6 +148,10 @@ contract VectorMock {
         vector_.at(0);
     }
 
+    function testOversizedNew() external pure {
+        Vector.newUint(2 ** 251);
+    }
+
     function testUintFunctionality() external pure {
         Vector.UintVector memory vector_ = Vector.newUint();
 

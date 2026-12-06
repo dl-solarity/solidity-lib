@@ -324,17 +324,7 @@ library Vector {
     }
 
     function _new(uint256 length_) private pure returns (Vector memory vector) {
-        uint256 allocation_ = length_ + 1;
-        uint256 dataPointer_ = _allocate(allocation_);
-
-        _clean(dataPointer_, allocation_);
-
-        vector._allocation = allocation_;
-        vector._dataPointer = dataPointer_;
-
-        assembly {
-            mstore(dataPointer_, length_)
-        }
+        return _new(new bytes32[](length_));
     }
 
     function _new(bytes32[] memory array_) private pure returns (Vector memory vector) {
