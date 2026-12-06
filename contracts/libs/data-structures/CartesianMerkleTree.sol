@@ -667,6 +667,7 @@ library CartesianMerkleTree {
      * @param existence Indicates the presence (true) or absence (false) of the node.
      * @param key The key associated with the node.
      * @param nonExistenceKey The non-existence key of the auxiliary node in case when existence is false.
+     * @param nonExistenceChild The key and the children hashes of the auxiliary node's non-empty child if any.
      */
     struct Proof {
         bytes32 root;
@@ -676,6 +677,7 @@ library CartesianMerkleTree {
         bool existence;
         bytes32 key;
         bytes32 nonExistenceKey;
+        bytes32[] nonExistenceChild;
     }
 
     bytes32 internal constant ZERO_HASH = bytes32(0);
@@ -848,7 +850,8 @@ library CartesianMerkleTree {
             directionBits: 0,
             existence: false,
             key: key_,
-            nonExistenceKey: ZERO_HASH
+            nonExistenceKey: ZERO_HASH,
+            nonExistenceChild: new bytes32[](0)
         });
 
         if (treaple.merkleRootId == 0) {
@@ -910,6 +913,15 @@ library CartesianMerkleTree {
                 proof_.nonExistenceKey = node.key;
                 proof_.siblingsLength = currentSiblingsIndex_;
 
+                if (otherNodeId_ != 0) {
+                    Node storage otherNode = treaple.nodes[otherNodeId_];
+
+                    proof_.nonExistenceChild = new bytes32[](3);
+                    proof_.nonExistenceChild[0] = otherNode.key;
+                    proof_.nonExistenceChild[1] = treaple.nodes[otherNode.childLeft].merkleHash;
+                    proof_.nonExistenceChild[2] = treaple.nodes[otherNode.childRight].merkleHash;
+                }
+
                 break;
             }
 
@@ -932,39 +944,35 @@ library CartesianMerkleTree {
     }
 
     function _verifyProof(CMT storage treaple, Proof memory proof_) private view returns (bool) {
-        // invalid exclusion proof
-        if (
-            !proof_.existence &&
-            (proof_.nonExistenceKey == ZERO_HASH || proof_.nonExistenceKey == proof_.key)
-        ) {
-            return false;
-        }
-
-        if (proof_.siblingsLength < 2 || proof_.siblings.length < 2) {
-            return false;
-        }
-
         function(bytes32, bytes32, bytes32) view returns (bytes32) hash3_ =
             treaple.isCustomHasherSet ? treaple.hash3 : _hash3;
 
-        return _processProof(hash3_, proof_) == proof_.root;
+        bytes32 root_ = _processProof(hash3_, proof_);
+
+        return root_ != ZERO_HASH && root_ == proof_.root;
     }
 
     function _processProof(
         function(bytes32, bytes32, bytes32) view returns (bytes32) hash3_,
         Proof memory proof_
     ) private view returns (bytes32) {
+        if (
+            proof_.siblingsLength < 2 ||
+            proof_.siblingsLength % 2 != 0 ||
+            proof_.siblingsLength > proof_.siblings.length
+        ) {
+            return ZERO_HASH;
+        }
+
         bool directionBit_ = _extractDirectionBit(proof_.directionBits, 0);
 
         bytes32 leftHash_ = proof_.siblings[proof_.siblingsLength - 2];
         bytes32 rightHash_ = proof_.siblings[proof_.siblingsLength - 1];
 
-        if (!proof_.existence) {
-            if (proof_.key < proof_.nonExistenceKey && leftHash_ != ZERO_HASH) {
-                return ZERO_HASH;
-            } else if (proof_.key > proof_.nonExistenceKey && rightHash_ != ZERO_HASH) {
-                return ZERO_HASH;
-            }
+        if (
+            !proof_.existence && !_isValidNonExistenceNode(hash3_, proof_, leftHash_, rightHash_)
+        ) {
+            return ZERO_HASH;
         }
 
         if (directionBit_) {
@@ -1003,6 +1011,45 @@ library CartesianMerkleTree {
         }
 
         return computedHash_;
+    }
+
+    function _isValidNonExistenceNode(
+        function(bytes32, bytes32, bytes32) view returns (bytes32) hash3_,
+        Proof memory proof_,
+        bytes32 leftHash_,
+        bytes32 rightHash_
+    ) private view returns (bool) {
+        bytes32 key_ = proof_.key;
+        bytes32 nonExistenceKey_ = proof_.nonExistenceKey;
+
+        if (nonExistenceKey_ == ZERO_HASH || nonExistenceKey_ == key_) {
+            return false;
+        }
+
+        if (leftHash_ == ZERO_HASH && rightHash_ == ZERO_HASH) {
+            return true;
+        }
+
+        if (leftHash_ != ZERO_HASH && rightHash_ != ZERO_HASH) {
+            return false;
+        }
+
+        bytes32[] memory child_ = proof_.nonExistenceChild;
+
+        if (child_.length != 3) {
+            return false;
+        }
+
+        (bytes32 childLeftHash_, bytes32 childRightHash_) = child_[1] < child_[2]
+            ? (child_[1], child_[2])
+            : (child_[2], child_[1]);
+
+        if (hash3_(child_[0], childLeftHash_, childRightHash_) != (leftHash_ | rightHash_)) {
+            return false;
+        }
+
+        return
+            key_ < nonExistenceKey_ ? child_[0] > nonExistenceKey_ : child_[0] < nonExistenceKey_;
     }
 
     function _newNode(CMT storage treaple, bytes32 key_) private returns (uint256) {

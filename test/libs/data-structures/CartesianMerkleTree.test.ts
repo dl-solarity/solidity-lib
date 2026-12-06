@@ -312,6 +312,7 @@ describe("CartesianMerkleTree", () => {
           existence: proof.existence,
           key: proof.key,
           nonExistenceKey: proof.nonExistenceKey,
+          nonExistenceChild: Array.from(proof.nonExistenceChild),
         };
 
         expect(await treaple.verifyUintProof(proofObj)).to.be.true;
@@ -349,6 +350,7 @@ describe("CartesianMerkleTree", () => {
           existence: proof.existence,
           key: proof.key,
           nonExistenceKey: proof.nonExistenceKey,
+          nonExistenceChild: Array.from(proof.nonExistenceChild),
         };
         expect(await treaple.verifyUintProof(proofObj)).to.be.true;
       }
@@ -384,6 +386,7 @@ describe("CartesianMerkleTree", () => {
             existence: false,
             key: keys[j],
             nonExistenceKey: proof.key,
+            nonExistenceChild: Array.from(proof.nonExistenceChild),
           };
           expect(await treaple.verifyUintProof(proofObj)).to.be.false;
         }
@@ -419,6 +422,7 @@ describe("CartesianMerkleTree", () => {
         existence: false,
         key: randKey,
         nonExistenceKey: proof.nonExistenceKey,
+        nonExistenceChild: Array.from(proof.nonExistenceChild),
       };
       expect(await treaple.verifyUintProof(proofObj)).to.be.false;
 
@@ -429,6 +433,50 @@ describe("CartesianMerkleTree", () => {
       proofObj.siblingsLength = 2;
       proofObj.siblings = [Array.from(proof.siblings)[0]];
       expect(await treaple.verifyUintProof(proofObj)).to.be.false;
+    });
+
+    it("should not verify exclusion proof of an existing key with swapped children", async () => {
+      for (let i = 1; i <= 30; i++) {
+        await treaple.addUint(i);
+      }
+
+      for (let id = 1; id <= 30; id++) {
+        const node = await treaple.getUintNode(id);
+
+        if ((node.childLeft == 0n) == (node.childRight == 0n)) {
+          continue;
+        }
+
+        const child = await treaple.getUintNode(node.childLeft == 0n ? node.childRight : node.childLeft);
+        const proof = await treaple.getUintProof(node.key, 0);
+        const length = Number(proof.siblingsLength);
+        const isZeroLeft = BigInt(child.key) < BigInt(node.key);
+
+        const siblings = Array.from(proof.siblings);
+        siblings[length - 2] = isZeroLeft ? ethers.ZeroHash : child.merkleHash;
+        siblings[length - 1] = isZeroLeft ? child.merkleHash : ethers.ZeroHash;
+
+        const proofObj: CartesianMerkleTree.ProofStruct = {
+          root: proof.root,
+          siblings,
+          siblingsLength: length,
+          directionBits: ((proof.directionBits >> 1n) << 1n) | (isZeroLeft ? 0n : 1n),
+          existence: false,
+          key: child.key,
+          nonExistenceKey: node.key,
+          nonExistenceChild: [child.key, ethers.ZeroHash, ethers.ZeroHash],
+        };
+
+        expect(await treaple.verifyUintProof(proofObj)).to.be.false;
+
+        const childLeft = await treaple.getUintNode(child.childLeft);
+        const childRight = await treaple.getUintNode(child.childRight);
+        proofObj.nonExistenceChild = [child.key, childLeft.merkleHash, childRight.merkleHash];
+
+        expect(await treaple.verifyUintProof(proofObj)).to.be.false;
+
+        return;
+      }
     });
 
     it("should not verify proof with incorrect root", async () => {
@@ -448,6 +496,7 @@ describe("CartesianMerkleTree", () => {
         existence: proof.existence,
         key: proof.key,
         nonExistenceKey: proof.nonExistenceKey,
+        nonExistenceChild: Array.from(proof.nonExistenceChild),
       };
       expect(await treaple.verifyUintProof(proofObj)).to.be.false;
     });
@@ -461,6 +510,7 @@ describe("CartesianMerkleTree", () => {
         existence: false,
         key: ethers.hexlify(ethers.randomBytes(32)),
         nonExistenceKey: ethers.ZeroHash,
+        nonExistenceChild: [],
       };
       expect(await treaple.verifyUintProof(proofObj)).to.be.false;
     });
@@ -637,6 +687,7 @@ describe("CartesianMerkleTree", () => {
           existence: proof.existence,
           key: proof.key,
           nonExistenceKey: proof.nonExistenceKey,
+          nonExistenceChild: Array.from(proof.nonExistenceChild),
         };
 
         expect(await treaple.verifyBytes32Proof(proofObj)).to.be.true;
@@ -771,6 +822,7 @@ describe("CartesianMerkleTree", () => {
           existence: proof.existence,
           key: proof.key,
           nonExistenceKey: proof.nonExistenceKey,
+          nonExistenceChild: Array.from(proof.nonExistenceChild),
         };
 
         expect(await treaple.verifyAddressProof(proofObj)).to.be.true;
