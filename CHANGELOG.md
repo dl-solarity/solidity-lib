@@ -2,14 +2,18 @@
 
 ## [minor]
 
+- Updated dependencies: OpenZeppelin `5.6.1`, solady `0.1.27`, Hardhat `3.24.0`.
+- Added EIP-7951 P-256 precompile support to `ECDSA256`.
+- Switched bridge handlers operation hashes from `abi.encodePacked` to `abi.encode`.
 - Fixed `AMerkleWhitelisted` second preimage attack by double hashing `onlyWhitelisted` leaves.
 - Fixed `RSASSAPSS` modulus bit length calculation and added signature range check.
 - Fixed `TxMerkleProof` transaction index malleability.
 - Fixed `RecoverableAccount` revert on malformed signatures.
-- Switched bridge handlers operation hashes from `abi.encodePacked` to `abi.encode`.
-- Updated dependencies: OpenZeppelin `5.6.1`, solady `0.1.27`, Hardhat `3.24.0`.
 - Optimized `ECDSA384` and `ECDSA512` for Fusaka by switching to Jacobian coordinates.
 - Optimized `U512` `redadd` and `redsub` functions.
+- Optimized `Schnorr256` verification with a single Strauss-Shamir multiplication.
+- Optimized `EC256` `jEqual` and `ED256` `pEqual` by removing modular inversions.
+- Optimized `EC256` and `ED256` Shamir multiplications by accumulating the result in place.
 
 ## [3.3.3]
 

@@ -150,11 +150,19 @@ library EC256 {
         Curve memory ec,
         JPoint memory jPoint1_,
         JPoint memory jPoint2_
-    ) internal view returns (bool result_) {
-        APoint memory aPoint1_ = toAffine(ec, jPoint1_);
-        APoint memory aPoint2_ = toAffine(ec, jPoint2_);
+    ) internal pure returns (bool result_) {
+        if (isJacobianInfinity(jPoint1_) || isJacobianInfinity(jPoint2_)) {
+            return isJacobianInfinity(jPoint1_) && isJacobianInfinity(jPoint2_);
+        }
 
-        return aPoint1_.x == aPoint2_.x && aPoint1_.y == aPoint2_.y;
+        uint256 p_ = ec.p;
+        uint256 zz1_ = mulmod(jPoint1_.z, jPoint1_.z, p_);
+        uint256 zz2_ = mulmod(jPoint2_.z, jPoint2_.z, p_);
+
+        return
+            mulmod(jPoint1_.x, zz2_, p_) == mulmod(jPoint2_.x, zz1_, p_) &&
+            mulmod(jPoint1_.y, mulmod(zz2_, jPoint2_.z, p_), p_) ==
+                mulmod(jPoint2_.y, mulmod(zz1_, jPoint1_.z, p_), p_);
     }
 
     /**
@@ -184,18 +192,20 @@ library EC256 {
     ) internal pure returns (JPoint memory jPoint2_) {
         unchecked {
             JPoint[16] memory jPoints_ = _preComputeJacobianPoints(ec, jPoint_);
+            uint256 p_ = ec.p;
+            uint256 a_ = ec.a;
 
             for (uint256 i = 0; i < 64; ++i) {
-                jPoint2_ = jDoublePoint(ec, jPoint2_);
-                jPoint2_ = jDoublePoint(ec, jPoint2_);
-                jPoint2_ = jDoublePoint(ec, jPoint2_);
-                jPoint2_ = jDoublePoint(ec, jPoint2_);
+                _jDoubleAssign(jPoint2_, p_, a_);
+                _jDoubleAssign(jPoint2_, p_, a_);
+                _jDoubleAssign(jPoint2_, p_, a_);
+                _jDoubleAssign(jPoint2_, p_, a_);
 
                 // Read 4 bits of u1 which corresponds to the lookup index in the table.
                 uint256 pos_ = scalar_ >> 252;
                 scalar_ <<= 4;
 
-                jPoint2_ = jAddPoint(ec, jPoints_[pos_], jPoint2_);
+                _jAddAssign(jPoint2_, jPoints_[pos_], p_, a_);
             }
         }
     }
@@ -218,17 +228,19 @@ library EC256 {
     ) internal pure returns (JPoint memory jPoint3_) {
         unchecked {
             JPoint[16] memory jPoints_ = _preComputeJacobianPoints2(ec, jPoint1_, jPoint2_);
+            uint256 p_ = ec.p;
+            uint256 a_ = ec.a;
 
             for (uint256 i = 0; i < 128; ++i) {
-                jPoint3_ = jDoublePoint(ec, jPoint3_);
-                jPoint3_ = jDoublePoint(ec, jPoint3_);
+                _jDoubleAssign(jPoint3_, p_, a_);
+                _jDoubleAssign(jPoint3_, p_, a_);
 
                 // Read 2 bits of u1, and 2 bits of u2. Combining the two gives the lookup index in the table.
                 uint256 pos_ = ((scalar1_ >> 252) & 0xc) | ((scalar2_ >> 254) & 0x3);
                 scalar1_ <<= 2;
                 scalar2_ <<= 2;
 
-                jPoint3_ = jAddPoint(ec, jPoints_[pos_], jPoint3_);
+                _jAddAssign(jPoint3_, jPoints_[pos_], p_, a_);
             }
         }
     }
@@ -428,6 +440,34 @@ library EC256 {
             )
             jz2_ := mulmod(2, mulmod(jy1_, jz1_, p_), p_)
         }
+    }
+
+    /**
+     * @dev In-place Jacobian point doubling.
+     */
+    function _jDoubleAssign(JPoint memory jPoint_, uint256 p_, uint256 a_) private pure {
+        (jPoint_.x, jPoint_.y, jPoint_.z) = _jDouble(jPoint_.x, jPoint_.y, jPoint_.z, p_, a_);
+    }
+
+    /**
+     * @dev In-place Jacobian point addition.
+     */
+    function _jAddAssign(
+        JPoint memory jPoint1_,
+        JPoint memory jPoint2_,
+        uint256 p_,
+        uint256 a_
+    ) private pure {
+        if (isJacobianInfinity(jPoint2_)) {
+            return;
+        }
+
+        if (isJacobianInfinity(jPoint1_)) {
+            (jPoint1_.x, jPoint1_.y, jPoint1_.z) = (jPoint2_.x, jPoint2_.y, jPoint2_.z);
+            return;
+        }
+
+        (jPoint1_.x, jPoint1_.y, jPoint1_.z) = _jAdd(jPoint2_, jPoint1_, p_, a_);
     }
 
     /**

@@ -31,7 +31,7 @@ library Schnorr256 {
         bytes32 hashedMessage_,
         bytes memory signature_,
         bytes memory pubKey_
-    ) internal view returns (bool) {
+    ) internal pure returns (bool) {
         (EC256.APoint memory r_, uint256 e_) = _parseSignature(signature_);
         EC256.APoint memory p_ = _parsePubKey(pubKey_);
 
@@ -39,16 +39,11 @@ library Schnorr256 {
             return false;
         }
 
-        EC256.JPoint memory lhs_ = ec.jMultShamir(ec.jbasepoint(), e_);
-
         uint256 c_ = ec.toScalar(
             uint256(keccak256(abi.encodePacked(p_.x, p_.y, r_.x, r_.y, hashedMessage_)))
         );
 
-        EC256.JPoint memory rhs_ = ec.jMultShamir(p_.toJacobian(), c_);
-        rhs_ = ec.jAddPoint(rhs_, r_.toJacobian());
-
-        return ec.jEqual(lhs_, rhs_);
+        return _verifyEquation(ec, r_, p_, e_, c_);
     }
 
     /**
@@ -80,17 +75,13 @@ library Schnorr256 {
             return false;
         }
 
-        EC256.JPoint memory lhs_ = ec.jMultShamir(ec.jbasepoint(), e_);
         EC256.APoint memory rt_ = ec.toAffine(ec.jAddPoint(r_.toJacobian(), t_.toJacobian()));
 
         uint256 c_ = ec.toScalar(
             uint256(keccak256(abi.encodePacked(p_.x, p_.y, rt_.x, rt_.y, hashedMessage_)))
         );
 
-        EC256.JPoint memory rhs_ = ec.jMultShamir(p_.toJacobian(), c_);
-        rhs_ = ec.jAddPoint(rhs_, r_.toJacobian());
-
-        return ec.jEqual(lhs_, rhs_);
+        return _verifyEquation(ec, r_, p_, e_, c_);
     }
 
     /**
@@ -124,6 +115,26 @@ library Schnorr256 {
         }
 
         return addmod(sigScalar_, ec.n - adaptorScalar_, ec.n);
+    }
+
+    /**
+     * @dev Checks `e * G - c * P == R` with a single Strauss-Shamir multiplication.
+     */
+    function _verifyEquation(
+        EC256.Curve memory ec,
+        EC256.APoint memory r_,
+        EC256.APoint memory p_,
+        uint256 e_,
+        uint256 c_
+    ) private pure returns (bool) {
+        EC256.JPoint memory point_ = ec.jMultShamir2(
+            ec.jbasepoint(),
+            p_.toJacobian(),
+            e_,
+            ec.n - c_
+        );
+
+        return ec.jEqual(point_, r_.toJacobian());
     }
 
     /**

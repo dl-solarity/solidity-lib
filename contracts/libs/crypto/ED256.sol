@@ -150,11 +150,12 @@ library ED256 {
         Curve memory ec,
         PPoint memory pPoint1_,
         PPoint memory pPoint2_
-    ) internal view returns (bool result_) {
-        APoint memory aPoint1_ = toAffine(ec, pPoint1_);
-        APoint memory aPoint2_ = toAffine(ec, pPoint2_);
+    ) internal pure returns (bool result_) {
+        uint256 p_ = ec.p;
 
-        return aPoint1_.x == aPoint2_.x && aPoint1_.y == aPoint2_.y;
+        return
+            mulmod(pPoint1_.x, pPoint2_.z, p_) == mulmod(pPoint2_.x, pPoint1_.z, p_) &&
+            mulmod(pPoint1_.y, pPoint2_.z, p_) == mulmod(pPoint2_.y, pPoint1_.z, p_);
     }
 
     /**
@@ -185,17 +186,21 @@ library ED256 {
         unchecked {
             PPoint[16] memory pPoints_ = _preComputeProjectivePoints(ec, pPoint_);
 
+            uint256 p_ = ec.p;
+            uint256 a_ = ec.a;
+            uint256 d_ = ec.d;
+
             for (uint256 i = 0; i < 64; ++i) {
-                pPoint2_ = pDoublePoint(ec, pPoint2_);
-                pPoint2_ = pDoublePoint(ec, pPoint2_);
-                pPoint2_ = pDoublePoint(ec, pPoint2_);
-                pPoint2_ = pDoublePoint(ec, pPoint2_);
+                _pDouble(pPoint2_, p_, a_, pPoint2_);
+                _pDouble(pPoint2_, p_, a_, pPoint2_);
+                _pDouble(pPoint2_, p_, a_, pPoint2_);
+                _pDouble(pPoint2_, p_, a_, pPoint2_);
 
                 // Read 4 bits of u1 which corresponds to the lookup index in the table.
                 uint256 pos_ = scalar_ >> 252;
                 scalar_ <<= 4;
 
-                pPoint2_ = pAddPoint(ec, pPoints_[pos_], pPoint2_);
+                _pAddAssign(pPoint2_, pPoints_[pos_], p_, a_, d_);
             }
         }
     }
@@ -219,16 +224,20 @@ library ED256 {
         unchecked {
             PPoint[16] memory pPoints_ = _preComputeProjectivePoints2(ec, pPoint1_, pPoint2_);
 
+            uint256 p_ = ec.p;
+            uint256 a_ = ec.a;
+            uint256 d_ = ec.d;
+
             for (uint256 i = 0; i < 128; ++i) {
-                pPoint3_ = pDoublePoint(ec, pPoint3_);
-                pPoint3_ = pDoublePoint(ec, pPoint3_);
+                _pDouble(pPoint3_, p_, a_, pPoint3_);
+                _pDouble(pPoint3_, p_, a_, pPoint3_);
 
                 // Read 2 bits of u1, and 2 bits of u2. Combining the two gives the lookup index in the table.
                 uint256 pos_ = ((scalar1_ >> 252) & 0xc) | ((scalar2_ >> 254) & 0x3);
                 scalar1_ <<= 2;
                 scalar2_ <<= 2;
 
-                pPoint3_ = pAddPoint(ec, pPoints_[pos_], pPoint3_);
+                _pAddAssign(pPoint3_, pPoints_[pos_], p_, a_, d_);
             }
         }
     }
@@ -253,7 +262,7 @@ library ED256 {
             return PPoint(pPoint1_.x, pPoint1_.y, pPoint1_.z);
         }
 
-        return _pAdd(pPoint1_, pPoint2_, ec.p, ec.a, ec.d);
+        _pAdd(pPoint1_, pPoint2_, ec.p, ec.a, ec.d, pPoint3_);
     }
 
     /**
@@ -287,7 +296,7 @@ library ED256 {
             return PPoint(pPoint1_.x, pPoint1_.y, pPoint1_.z);
         }
 
-        return _pDouble(pPoint1_, ec.p, ec.a);
+        _pDouble(pPoint1_, ec.p, ec.a, pPoint2_);
     }
 
     /**
@@ -313,8 +322,9 @@ library ED256 {
         PPoint memory pPoint2_,
         uint256 p_,
         uint256 a_,
-        uint256 d_
-    ) private pure returns (PPoint memory pPoint3_) {
+        uint256 d_,
+        PPoint memory pPoint3_
+    ) private pure {
         assembly ("memory-safe") {
             let A_ := mulmod(mload(add(pPoint1_, 0x40)), mload(add(pPoint2_, 0x40)), p_)
             let B_ := mulmod(A_, A_, p_)
@@ -338,14 +348,37 @@ library ED256 {
     }
 
     /**
+     * @dev In-place projective point addition.
+     */
+    function _pAddAssign(
+        PPoint memory pPoint1_,
+        PPoint memory pPoint2_,
+        uint256 p_,
+        uint256 a_,
+        uint256 d_
+    ) private pure {
+        if (isProjectiveInfinity(pPoint2_)) {
+            return;
+        }
+
+        if (isProjectiveInfinity(pPoint1_)) {
+            (pPoint1_.x, pPoint1_.y, pPoint1_.z) = (pPoint2_.x, pPoint2_.y, pPoint2_.z);
+            return;
+        }
+
+        _pAdd(pPoint2_, pPoint1_, p_, a_, d_, pPoint1_);
+    }
+
+    /**
      * @dev Point doubling on the jacobian coordinates
      * Reference: https://hyperelliptic.org/EFD/g1p/auto-twisted-projective.html#doubling-dbl-2008-bbjlp
      */
     function _pDouble(
         PPoint memory pPoint1_,
         uint256 p_,
-        uint256 a_
-    ) private pure returns (PPoint memory pPoint2_) {
+        uint256 a_,
+        PPoint memory pPoint2_
+    ) private pure {
         assembly ("memory-safe") {
             let A_ := addmod(mload(pPoint1_), mload(add(pPoint1_, 0x20)), p_)
             let B_ := mulmod(mload(pPoint1_), mload(pPoint1_), p_)
