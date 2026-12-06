@@ -1,5 +1,13 @@
 # Changelog
 
+## [minor]
+
+- Fixed `AMerkleWhitelisted` second preimage attack by double hashing `onlyWhitelisted` leaves.
+- Fixed `RSASSAPSS` modulus bit length calculation and added signature range check.
+- Fixed `TxMerkleProof` transaction index malleability.
+- Fixed `RecoverableAccount` revert on malformed signatures.
+- Switched bridge handlers operation hashes from `abi.encodePacked` to `abi.encode`.
+
 ## [3.3.3]
 
 - Added `IndexedMerkleTree` library that implements Indexed Merkle Tree data structure.

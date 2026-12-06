@@ -607,6 +607,25 @@ describe("Bridge", () => {
 
       expect(await bridge.nonceUsed(operationHash)).to.be.true;
     });
+
+    it("should not collide with native operation hash", async () => {
+      const coder = ethers.AbiCoder.defaultAbiCoder();
+
+      const amount = wei("1");
+      const batch = "0x1234";
+      const nonce = ethers.ZeroHash;
+
+      const nativeData = coder.encode(
+        ["tuple(uint256, address, bytes, bytes32)"],
+        [[amount, ethers.ZeroAddress, batch, nonce]],
+      );
+      const messageBatch = ethers.solidityPacked(["uint256", "address", "bytes"], [amount, ethers.ZeroAddress, batch]);
+      const messageData = coder.encode(["tuple(bytes, bytes32)"], [[messageBatch, nonce]]);
+
+      expect(await nativeHandler.getOperationHash(bridge, "sepolia", nativeData)).to.not.equal(
+        await messageHandler.getOperationHash(bridge, "sepolia", messageData),
+      );
+    });
   });
 
   describe("Signers", () => {

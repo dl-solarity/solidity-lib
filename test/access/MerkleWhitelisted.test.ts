@@ -34,7 +34,7 @@ describe("MerkleWhitelisted", () => {
   }
 
   function buildAmountLeaf(user: any, amount: number) {
-    return ethers.solidityPacked(["uint256", "address"], [amount, user]);
+    return ethers.keccak256(ethers.solidityPacked(["uint256", "address"], [amount, user]));
   }
 
   before("setup", async () => {
