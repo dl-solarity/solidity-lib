@@ -55,7 +55,6 @@ contract Diamond is ADiamondStorage {
     /**
      * @notice The payable fallback function that delegatecall's the facet with associated selector
      */
-    // solhint-disable-next-line
     fallback() external payable virtual {
         address facet_ = facetAddress(msg.sig);
 
@@ -206,7 +205,6 @@ contract Diamond is ADiamondStorage {
 
         if (initFacet_.code.length == 0) revert InitFacetHasNoCode(initFacet_);
 
-        // solhint-disable-next-line
         (bool success_, bytes memory err_) = initFacet_.delegatecall(initData_);
 
         if (!success_) {

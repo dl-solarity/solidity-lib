@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-// solhint-disable
 pragma solidity ^0.8.21;
 
 contract BaseGroth16VerifierMock {

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-// solhint-disable
 pragma solidity ^0.8.21;
 
 import {Vector} from "../../../../libs/data-structures/memory/Vector.sol";

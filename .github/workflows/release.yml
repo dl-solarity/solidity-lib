@@ -25,7 +25,7 @@ jobs:
         with:
           result-encoding: string
           script: |
-            require('ts-node/register/transpile-only');
+            require('tsx/cjs');
             await require('./scripts/release/get-release-state.cts').default(core);
     outputs:
       local_version: ${{ steps.state.outputs.local_version }}

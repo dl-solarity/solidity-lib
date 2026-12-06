@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-// solhint-disable
 pragma solidity ^0.8.21;
 
 import {Groth16VerifierHelper} from "../../../libs/zkp/Groth16VerifierHelper.sol";

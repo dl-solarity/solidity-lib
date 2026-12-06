@@ -27,7 +27,6 @@ library ECDSA384 {
         bytes n;
     }
 
-    // solhint-disable-next-line contract-name-capwords
     struct _Parameters {
         uint512 a;
         uint512 b;
@@ -37,7 +36,6 @@ library ECDSA384 {
         uint512 n;
     }
 
-    // solhint-disable-next-line contract-name-capwords
     struct _Inputs {
         uint512 r;
         uint512 s;

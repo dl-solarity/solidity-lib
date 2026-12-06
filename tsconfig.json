@@ -17,6 +17,5 @@
       "@scripts": ["./scripts/utils/index.ts"],
       "@test-helpers": ["./test/helpers/index.ts"]
     }
-  },
-  "exclude": ["scripts/release/*"]
+  }
 }

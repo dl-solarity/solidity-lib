@@ -43,7 +43,7 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            require('ts-node/register/transpile-only');
+            require('tsx/cjs');
             await require('./scripts/release/apply-release.cts').default(core);
 
       - name: Update package-lock

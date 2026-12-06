@@ -81,7 +81,7 @@ contracts
 │   │   ├── EndianConverter — "Convert between little-endian and big-endian formats"
 │   │   ├── MemoryUtils — "Functions for memory manipulation"
 │   │   ├── ReturnDataProxy — "Bypass extra returndata copy when returning data"
-│   │   └── Typecaster — "Cast between various Solidity types"
+│   │   └── TypeCaster — "Cast between various Solidity types"
 │   └── zkp
 │       ├── Groth16VerifierHelper — "Simplify integration with Groth16 proofs"
 │       └── PlonkVerifierHelper — "Simplify integration with Plonk proofs"

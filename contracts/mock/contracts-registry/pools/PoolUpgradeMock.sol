@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-// solhint-disable
 pragma solidity ^0.8.22;
 
 import {PoolMock} from "./PoolMock.sol";

@@ -22,6 +22,7 @@
 - Fixed `Vector` memory corruption on oversized `new` lengths.
 - Fixed `ARBACGroupable` explicit default group membership bypassing `toggleDefaultGroup` and `ARBAC` registering resources without permissions.
 - Fixed `MemoryUtils` `unsafeCopy` silently ignoring the identity precompile failure.
+- Removed unused `IERC721Crosschain` and `IERC1155Crosschain` interfaces.
 - Fixed `TxParser` `isTransaction` reverting on malformed data and added version 3 (TRUC) transactions support.
 - Fixed `Diamond` accepting facets and init contracts without code.
 - Optimized `ECDSA384` and `ECDSA512` for Fusaka by switching to Jacobian coordinates.

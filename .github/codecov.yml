@@ -4,8 +4,6 @@ codecov:
 ignore:
   - "contracts/interfaces/**"
   - "contracts/mock/**"
-  - "contracts/libs/crypto/ECDSA512.sol"
-  - "contracts/libs/crypto/ECDSA384.sol"
 
 coverage:
   status:
