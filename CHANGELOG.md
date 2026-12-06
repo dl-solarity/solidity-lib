@@ -19,6 +19,7 @@
 - Optimized `Schnorr256` verification with a single Strauss-Shamir multiplication.
 - Optimized `EC256` `jEqual` and `ED256` `pEqual` by removing modular inversions.
 - Optimized `EC256` and `ED256` Shamir multiplications by accumulating the result in place.
+- Optimized `AvlTree` insertion by skipping the comparator call on empty nodes.
 
 ## [3.3.3]
 
