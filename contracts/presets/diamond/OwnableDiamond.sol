@@ -9,6 +9,10 @@ import {Diamond} from "../../diamond/Diamond.sol";
  * @notice The Diamond standard module
  *
  * The Ownable preset of Diamond proxy
+ *
+ * IMPORTANT:
+ * The `__OwnableDiamond_init` is not access controlled and must be called in the deployment transaction,
+ * otherwise the ownership can be front-run.
  */
 contract OwnableDiamond is Diamond, OwnableUpgradeable {
     function __OwnableDiamond_init() public initializer {

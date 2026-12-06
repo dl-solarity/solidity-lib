@@ -7,6 +7,10 @@ import {ERC165} from "@openzeppelin/contracts/utils/introspection/ERC165.sol";
  * @notice The Diamond standard module
  *
  * DiamondERC165 - Contract implementing ERC165 interface for Diamonds
+ *
+ * IMPORTANT:
+ * The Diamond Cut interface support is always reported. Use this facet only with diamonds that expose
+ * the `diamondCut` function (e.g. `OwnableDiamond`).
  */
 contract DiamondERC165 is ERC165 {
     /**
