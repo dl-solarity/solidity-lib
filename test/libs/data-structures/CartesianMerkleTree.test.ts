@@ -193,7 +193,7 @@ describe("CartesianMerkleTree", () => {
       expect(await treaple.getUintNodesCount()).to.equal(0);
 
       expect(await treaple.isUintCustomHasherSet()).to.be.true;
-      await expect(treaple.setUintPoseidonHasher()).to.not.be.rejected;
+      await expect(treaple.setUintPoseidonHasher()).not.to.revert(ethers);
     });
 
     it("should maintain deterministic property", async () => {
@@ -472,6 +472,10 @@ describe("CartesianMerkleTree", () => {
         const childLeft = await treaple.getUintNode(child.childLeft);
         const childRight = await treaple.getUintNode(child.childRight);
         proofObj.nonExistenceChild = [child.key, childLeft.merkleHash, childRight.merkleHash];
+
+        expect(await treaple.verifyUintProof(proofObj)).to.be.false;
+
+        proofObj.nonExistenceChild = [node.key, ethers.ZeroHash, ethers.ZeroHash];
 
         expect(await treaple.verifyUintProof(proofObj)).to.be.false;
 

@@ -316,11 +316,6 @@ library ECDSA512 {
                 return;
             }
 
-            if (U512.eqU256(y_, 0)) {
-                _setU256(z_, 0);
-                return;
-            }
-
             uint512 s_ = buffers_[0];
             uint512 m_ = buffers_[1];
             uint512 yyyy_ = buffers_[2];

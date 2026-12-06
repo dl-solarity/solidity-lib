@@ -47,6 +47,24 @@ describe("EC256", () => {
     });
   });
 
+  describe("jacobian", () => {
+    const g = { x: secp256k1.Point.BASE.x, y: secp256k1.Point.BASE.y, z: 1n };
+    const infinity = { x: 0n, y: 0n, z: 0n };
+
+    it("should handle the point at infinity", async () => {
+      expect(await ec256.jAddPoint(infinity, g)).to.deep.equal([g.x, g.y, g.z]);
+      expect(await ec256.jAddPoint(g, infinity)).to.deep.equal([g.x, g.y, g.z]);
+      expect(await ec256.jDoublePoint(infinity)).to.deep.equal([0n, 0n, 0n]);
+      expect(await ec256.jEqual(infinity, g)).to.be.false;
+    });
+
+    it("should multiply point correctly", async () => {
+      const p = secp256k1.Point.BASE.multiply(123n);
+
+      expect(await ec256.multShamir(secp256k1.Point.BASE.toAffine(), 123n)).to.deep.equal([p.x, p.y]);
+    });
+  });
+
   describe("subPoint", () => {
     it("should subtract point correctly", async () => {
       const p1 = secp256k1.Point.BASE.multiply(123n);

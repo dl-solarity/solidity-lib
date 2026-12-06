@@ -5,7 +5,11 @@
 - Updated dependencies: OpenZeppelin `5.6.1`, solady `0.1.27`, Hardhat `3.24.0`.
 - Added EIP-7951 P-256 precompile support to `ECDSA256`.
 - Added ERC-1271 `isValidSignature` to `ARecoverableAccount` for the EIP-7702 account key signatures.
+- Added EIP-2535 compatible `address(0)` facet support to `Diamond` remove action.
+- Added names and implementations length check to `APoolContractsRegistry` `_setNewImplementations`.
 - Switched bridge handlers operation hashes from `abi.encodePacked` to `abi.encode`.
+- Hardened `ABridge` by enforcing unique signer top bytes on addition, checking handlers length on init, and rejecting value in `ERC20Handler` and `MessageHandler` dispatches.
+- Made `AdminableProxyUpgrader` `upgrade` payable to forward value to the initialization call.
 - Fixed `AMerkleWhitelisted` second preimage attack by double hashing `onlyWhitelisted` leaves.
 - Fixed `RSASSAPSS` modulus bit length calculation and added signature range check.
 - Fixed `TxMerkleProof` transaction index malleability.
@@ -17,20 +21,13 @@
 - Fixed `IndexedMerkleTree` exclusion proofs verification by committing the next leaf value. Switched leaf hashing from `hash4` to `hash5`.
 - Fixed `Vector` memory corruption on oversized `new` lengths.
 - Fixed `ARBACGroupable` explicit default group membership bypassing `toggleDefaultGroup` and `ARBAC` registering resources without permissions.
-- Hardened `ABridge` by enforcing unique signer top bytes on addition, checking handlers length on init, and rejecting value in `ERC20Handler` and `MessageHandler` dispatches.
-- Fixed `Diamond` accepting facets and init contracts without code.
-- Added EIP-2535 compatible `address(0)` facet support to `Diamond` remove action.
-- Added names and implementations length check to `APoolContractsRegistry` `_setNewImplementations`.
-- Fixed `TxParser` `isTransaction` reverting on malformed data and added version 3 (TRUC) transactions support.
-- Made `AdminableProxyUpgrader` `upgrade` payable to forward value to the initialization call.
 - Fixed `MemoryUtils` `unsafeCopy` silently ignoring the identity precompile failure.
+- Fixed `TxParser` `isTransaction` reverting on malformed data and added version 3 (TRUC) transactions support.
+- Fixed `Diamond` accepting facets and init contracts without code.
 - Optimized `ECDSA384` and `ECDSA512` for Fusaka by switching to Jacobian coordinates.
-- Optimized `U512` `redadd` and `redsub` functions.
 - Optimized `Schnorr256` verification with a single Strauss-Shamir multiplication.
 - Optimized `EC256` `jEqual` and `ED256` `pEqual` by removing modular inversions.
 - Optimized `EC256` and `ED256` Shamir multiplications by accumulating the result in place.
-- Optimized `AvlTree` insertion by skipping the comparator call on empty nodes.
-- Optimized `DynamicSet` `add` by hashing the value once.
 
 ## [3.3.3]
 

@@ -27,6 +27,34 @@ contract EC256Mock {
         return secp256k1CurveParams.toAffine(secp256k1CurveParams.jNegatePoint(p_.toJacobian()));
     }
 
+    function jAddPoint(
+        EC256.JPoint memory p1_,
+        EC256.JPoint memory p2_
+    ) external view returns (EC256.JPoint memory) {
+        return secp256k1CurveParams.jAddPoint(p1_, p2_);
+    }
+
+    function jDoublePoint(EC256.JPoint memory p_) external view returns (EC256.JPoint memory) {
+        return secp256k1CurveParams.jDoublePoint(p_);
+    }
+
+    function jEqual(
+        EC256.JPoint memory p1_,
+        EC256.JPoint memory p2_
+    ) external view returns (bool) {
+        return secp256k1CurveParams.jEqual(p1_, p2_);
+    }
+
+    function multShamir(
+        EC256.APoint memory p_,
+        uint256 scalar_
+    ) external view returns (EC256.APoint memory) {
+        return
+            secp256k1CurveParams.toAffine(
+                secp256k1CurveParams.jMultShamir(p_.toJacobian(), scalar_)
+            );
+    }
+
     function subPoint(
         EC256.APoint memory p1_,
         EC256.APoint memory p2_

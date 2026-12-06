@@ -772,7 +772,7 @@ describe("Bridge", () => {
       const signature1 = await getSignature(ethers, OWNER, signHash);
       const signature2 = await getSignature(ethers, SECOND, signHash);
 
-      await expect(bridge.checkSignatures(signHash, [signature1, signature2])).to.be.eventually.fulfilled;
+      await expect(bridge.checkSignatures(signHash, [signature1, signature2])).not.to.revert(ethers);
     });
 
     it("should revert when duplicate signers", async () => {

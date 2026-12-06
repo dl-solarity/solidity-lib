@@ -2,7 +2,6 @@ import { expect } from "chai";
 import hre from "hardhat";
 
 import { ethers as ethersLib } from "ethers";
-import { randomBytes } from "ethers";
 
 import { Reverter } from "@test-helpers";
 
@@ -53,16 +52,20 @@ describe("RSASSAPSS", () => {
     });
 
     it("should not verify if signature_[sigBytes_ - 1] != hex`BC`", async () => {
-      const zeroParameter =
-        "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
-
-      expect(await rsassapss.verifySha256(message, zeroParameter, e, n)).to.be.false;
+      expect(await rsassapss.verifySha256(message, "0x" + "00".repeat(511) + "01", "0x01", n)).to.be.false;
     });
 
     it("should not verify if sigBytes_ < hashLength_ + saltLength_ + 2", async () => {
-      const n = "0x" + Buffer.from(randomBytes(64)).toString("hex");
+      expect(await rsassapss.verifySha256(message, "0x01" + "00".repeat(63), "0x01", "0x" + "ff".repeat(64))).to.be
+        .false;
+    });
 
-      expect(await rsassapss.verifySha256(message, s, e, n)).to.be.false;
+    it("should not verify if the leftmost bits of the encoded message are not zero", async () => {
+      expect(await rsassapss.verifySha256(message, "0x80" + "00".repeat(510) + "bc", "0x01", n)).to.be.false;
+    });
+
+    it("should not verify if the padding of the encoded message is invalid", async () => {
+      expect(await rsassapss.verifySha256(message, "0x" + "00".repeat(511) + "bc", "0x01", n)).to.be.false;
     });
 
     describe("small leading byte modulus", () => {

@@ -3,12 +3,12 @@ import hre from "hardhat";
 
 import { Reverter, getPoseidon } from "@test-helpers";
 
-import { IndexedMerkleTreeMock } from "@ethers-v6";
+import type { IndexedMerkleTree as IndexedMerkleTreeLib } from "@/generated-types/ethers/mock/libs/data-structures/IndexedMerkleTreeMock.sol/IndexedMerkleTreeMock.ts";
+import type { IndexedMerkleTreeMock } from "@ethers-v6";
 
-import { IndexedMerkleTree as IndexedMerkleTreeLib } from "../../../generated-types/ethers/mock/libs/data-structures/IndexedMerkleTreeMock.ts";
 import {
   IndexedMerkleTree,
-  Proof,
+  type Proof,
   ZERO_IDX,
   encodeBytes32Value,
   hashIndexedLeaf,

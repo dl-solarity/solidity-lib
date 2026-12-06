@@ -93,6 +93,18 @@ describe("ECDSA384", () => {
         expect(await ecdsa384.verifySECP384r1(message, signature, pubKey)).to.be.false;
       });
 
+      it("should not verify if the result is the point at infinity", async () => {
+        const { p, Gx, Gy } = p384.Point.CURVE();
+
+        expect(
+          await ecdsa384.verifySECP384r1WithoutHashing(
+            ethers.toBeHex(1n, 48),
+            ethers.concat([ethers.toBeHex(1n, 48), ethers.toBeHex(1n, 48)]),
+            ethers.concat([ethers.toBeHex(Gx, 48), ethers.toBeHex(p - Gy, 48)]),
+          ),
+        ).to.be.false;
+      });
+
       it("should not verify if U384.eqInteger(inputs_.r, 0) is true", async () => {
         const sigWithZeroR = modifyLeft(signature, "0");
 

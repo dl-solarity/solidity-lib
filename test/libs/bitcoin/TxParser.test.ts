@@ -271,6 +271,13 @@ describe("Transaction Parser", () => {
       const invalidWScriptLen =
         "0x020000000001012e0d83414d9b5ee709773a0c1ce2325cad3b650468755d244087304e99f0ae450000000000010000800190650000000000001600148c676a1c175fdc55c370b7574fad98d5be7506970150067a7b2cea28dab27de68fee4ea92580cb307d687c5ab257a46d2c13018f755e2fce754bd4c649902cd63ec0ee657c2ab3c3d98521ac58fedaa08e4bef5f355700000000";
       const overflowingInput = "0x0100000002" + "00".repeat(36) + "0a" + "11".repeat(10) + "ffffffff" + "00".repeat(36);
+      const legacyInput = "0x0100000001" + "00".repeat(36) + "0a" + "11".repeat(10) + "ffffffff";
+      const witnessBody = "0x02000000000101" + "00".repeat(37) + "ffffffff01" + "00".repeat(9);
+      const overflowingOutputCount = legacyInput + "00000000";
+      const overflowingOutputScript = legacyInput + "01" + "00".repeat(8) + "00000000";
+      const overflowingOutputScriptFe = legacyInput + "01" + "00".repeat(8) + "fe" + "00000000";
+      const overflowingWitnessCount = witnessBody + "00000000";
+      const overflowingWitnessFd = witnessBody + "01fd" + "00000000";
       const tooLong =
         "0x020000000001012e0d83414d9b5ee709773a0c1ce2325cad3b650468755d244087304e99f0ae450000000000010000800190650000000000001600148c676a1c175fdc55c370b7574fad98d5be7506970140067a7b2cea28dab27de68fee4ea92580cb307d687c5ab257a46d2c13018f755e2fce754bd4c649902cd63ec0ee657c2ab3c3d98521ac58fedaa08e4bef5f355700000000ff";
 
@@ -291,6 +298,11 @@ describe("Transaction Parser", () => {
       expect(await parser.isTransaction(invalidWScriptLen)).to.be.false;
       expect(await parser.isTransaction(tooLong)).to.be.false;
       expect(await parser.isTransaction(overflowingInput)).to.be.false;
+      expect(await parser.isTransaction(overflowingOutputCount)).to.be.false;
+      expect(await parser.isTransaction(overflowingOutputScript)).to.be.false;
+      expect(await parser.isTransaction(overflowingOutputScriptFe)).to.be.false;
+      expect(await parser.isTransaction(overflowingWitnessCount)).to.be.false;
+      expect(await parser.isTransaction(overflowingWitnessFd)).to.be.false;
     });
   });
 });

@@ -388,6 +388,17 @@ describe("Diamond", () => {
           .withArgs(facets[0].functionSelectors[0], facets[0].facetAddress);
       });
 
+      it("should not replace facet without code", async () => {
+        facets[0].action = FacetAction.Add;
+        await diamond.diamondCutShort(facets);
+
+        facets[0].action = FacetAction.Replace;
+        facets[0].facetAddress = SECOND.address;
+        await expect(diamond.diamondCutShort(facets))
+          .to.be.revertedWithCustomError(diamond, "FacetHasNoCode")
+          .withArgs(SECOND.address);
+      });
+
       it("should not replace facet if selector is not registered", async () => {
         facets[0].action = FacetAction.Add;
         await diamond.diamondCutShort(facets);

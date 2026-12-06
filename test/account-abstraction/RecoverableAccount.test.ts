@@ -547,8 +547,7 @@ describe("RecoverableAccount", () => {
       await networkHelpers.setBalance(await entryPoint.getAddress(), wei(1));
       const entryPointAccount = await ethers.provider.getSigner(await entryPoint.getAddress());
 
-      await expect(account.connect(entryPointAccount).validateUserOp(userOp, userOpHash, 1n)).to.be.eventually
-        .fulfilled;
+      await expect(account.connect(entryPointAccount).validateUserOp(userOp, userOpHash, 1n)).not.to.revert(ethers);
     });
 
     it("should return failure if signature is malformed", async () => {
