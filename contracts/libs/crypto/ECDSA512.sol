@@ -8,7 +8,8 @@ import {MemoryUtils} from "../utils/MemoryUtils.sol";
  * @notice Cryptography module
  *
  * This library provides functionality for ECDSA verification over any 512-bit curve. Currently,
- * this is the most efficient implementation out there, consuming ~13.6 million gas per call.
+ * this is the most efficient implementation out there, consuming ~13.1 million gas per call.
+ * Note that after Fusaka a call exceeds the 2^24 transaction gas limit.
  *
  * The approach is Strauss-Shamir double scalar multiplication with 6 bits of precompute + affine coordinates.
  */
@@ -152,11 +153,11 @@ library ECDSA512 {
             uint512 rhs_ = U512.modexpU256(call_, x_, 3, p_);
 
             if (!U512.eqU256(a_, 0)) {
-                rhs_ = U512.redadd(call_, rhs_, U512.modmul(call_, x_, a_, p_), p_); // x^3 + a*x
+                rhs_ = U512.redadd(rhs_, U512.modmul(call_, x_, a_, p_), p_); // x^3 + a*x
             }
 
             if (!U512.eqU256(b_, 0)) {
-                rhs_ = U512.redadd(call_, rhs_, b_, p_); // x^3 + a*x + b
+                rhs_ = U512.redadd(rhs_, b_, p_); // x^3 + a*x + b
             }
 
             return U512.eq(lhs_, rhs_);
@@ -285,18 +286,18 @@ library ECDSA512 {
 
             uint512 m1_ = U512.modexpU256(call_, x1_, 2, p_);
             U512.modmulAssign(call_, m1_, three_, p_);
-            U512.redaddAssign(call_, m1_, a_, p_);
+            U512.redaddAssign(m1_, a_, p_);
 
             uint512 m2_ = U512.modmul(call_, y1_, two_, p_);
             U512.moddivAssign(call_, m1_, m2_, p_);
 
             x2_ = U512.modexpU256(call_, m1_, 2, p_);
-            U512.redsubAssign(call_, x2_, x1_, p_);
-            U512.redsubAssign(call_, x2_, x1_, p_);
+            U512.redsubAssign(x2_, x1_, p_);
+            U512.redsubAssign(x2_, x1_, p_);
 
-            y2_ = U512.redsub(call_, x1_, x2_, p_);
+            y2_ = U512.redsub(x1_, x2_, p_);
             U512.modmulAssign(call_, y2_, m1_, p_);
-            U512.redsubAssign(call_, y2_, y1_, p_);
+            U512.redsubAssign(y2_, y1_, p_);
         }
     }
 
@@ -334,18 +335,18 @@ library ECDSA512 {
                 return (x3, y3);
             }
 
-            uint512 m1_ = U512.redsub(call_, y1_, y2_, p_);
-            uint512 m2_ = U512.redsub(call_, x1_, x2_, p_);
+            uint512 m1_ = U512.redsub(y1_, y2_, p_);
+            uint512 m2_ = U512.redsub(x1_, x2_, p_);
 
             U512.moddivAssign(call_, m1_, m2_, p_);
 
             x3 = U512.modexpU256(call_, m1_, 2, p_);
-            U512.redsubAssign(call_, x3, x1_, p_);
-            U512.redsubAssign(call_, x3, x2_, p_);
+            U512.redsubAssign(x3, x1_, p_);
+            U512.redsubAssign(x3, x2_, p_);
 
-            y3 = U512.redsub(call_, x1_, x3, p_);
+            y3 = U512.redsub(x1_, x3, p_);
             U512.modmulAssign(call_, y3, m1_, p_);
-            U512.redsubAssign(call_, y3, y1_, p_);
+            U512.redsubAssign(y3, y1_, p_);
         }
     }
 

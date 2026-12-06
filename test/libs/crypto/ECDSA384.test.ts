@@ -5,6 +5,8 @@ import { Reverter } from "@test-helpers";
 
 import type { ECDSA384Mock } from "@ethers-v6";
 
+import { p384 } from "@noble/curves/nist.js";
+
 const { ethers, networkHelpers } = await hre.network.connect();
 
 function modifyLeft(value: string, modifier: string): string {
@@ -70,6 +72,19 @@ describe("ECDSA384", () => {
           "0x2da57dda1089276a543f9ffdac0bff0d976cad71eb7280e7d9bfd9fee4bdb2f20f47ff888274389772d98cc5752138aa4b6d054d69dcf3e25ec49df870715e34883b1836197d76f8ad962e78f6571bbc7407b0d6091f9e4d88f014274406174f";
 
         expect(await ecdsa384.verifySECP384r1WithoutHashing(message, signature, pubKey)).to.be.true;
+      });
+
+      it("should verify the signature if the public key is G or -G", async () => {
+        const hashedMessage = ethers.toBeHex(1n, 48);
+
+        for (const privateKey of [1n, p384.Point.CURVE().n - 1n]) {
+          const secretKey = ethers.getBytes(ethers.toBeHex(privateKey, 48));
+
+          const signature = p384.sign(ethers.getBytes(hashedMessage), secretKey, { prehash: false });
+          const pubKey = p384.getPublicKey(secretKey, false).slice(1);
+
+          expect(await ecdsa384.verifySECP384r1WithoutHashing(hashedMessage, signature, pubKey)).to.be.true;
+        }
       });
 
       it("should not verify invalid signature", async () => {

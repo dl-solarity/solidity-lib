@@ -10,7 +10,7 @@ import {LibBytes} from "solady/src/utils/LibBytes.sol";
  * This library provides functionality to verify RSASSA-PSS signatures with MGF1 mask generation function.
  *
  * Users may provide custom hash functions via `Parameters` struct. However, the usage of `sha256` is recommended.
- * The RSASSA-PSS signature verification costs ~340k gas.
+ * The RSASSA-PSS signature verification with a 4096-bit key costs ~380k gas (~490k after Fusaka).
  *
  * Learn more about the algorithm [here](https://datatracker.ietf.org/doc/html/rfc3447#section-8.1).
  */

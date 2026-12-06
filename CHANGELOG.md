@@ -8,6 +8,8 @@
 - Fixed `RecoverableAccount` revert on malformed signatures.
 - Switched bridge handlers operation hashes from `abi.encodePacked` to `abi.encode`.
 - Updated dependencies: OpenZeppelin `5.6.1`, solady `0.1.27`, Hardhat `3.24.0`.
+- Optimized `ECDSA384` for Fusaka by switching to Jacobian coordinates.
+- Optimized `U512` `redadd` and `redsub` functions.
 
 ## [3.3.3]
 
