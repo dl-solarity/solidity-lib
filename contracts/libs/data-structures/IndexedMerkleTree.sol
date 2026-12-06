@@ -7,12 +7,12 @@ pragma solidity ^0.8.21;
  * Gas usage for adding and updating 100 elements to an IndexedMT with the keccak256 and poseidon hash functions is detailed below:
  *
  * Keccak256:
- * - CMT.add - 249k
- * - CMT.update - 250k
+ * - IndexedMT.add - 251k
+ * - IndexedMT.update - 251k
  *
  * Poseidon:
- * - CMT.add - 1.13m
- * - CMT.update - 1.13m
+ * - IndexedMT.add - 1.24m
+ * - IndexedMT.update - 1.24m
  *
  * Custom hashing functions can be provided before initialization to change how nodes and
  * leaves are hashed (useful for e.g. Poseidon-based hashing in zk environments). Default
