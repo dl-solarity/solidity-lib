@@ -4,6 +4,7 @@
 
 - Updated dependencies: OpenZeppelin `5.6.1`, solady `0.1.27`, Hardhat `3.24.0`.
 - Added EIP-7951 P-256 precompile support to `ECDSA256`.
+- Added ERC-1271 `isValidSignature` to `ARecoverableAccount` for the EIP-7702 account key signatures.
 - Switched bridge handlers operation hashes from `abi.encodePacked` to `abi.encode`.
 - Fixed `AMerkleWhitelisted` second preimage attack by double hashing `onlyWhitelisted` leaves.
 - Fixed `RSASSAPSS` modulus bit length calculation and added signature range check.

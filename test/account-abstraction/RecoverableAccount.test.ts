@@ -506,6 +506,26 @@ describe("RecoverableAccount", () => {
     });
   });
 
+  describe("isValidSignature", () => {
+    it("should accept only the account key signatures", async () => {
+      const eoa = ethers.Wallet.createRandom().connect(ethers.provider);
+      const authorization = await eoa.authorize({ address: await account.getAddress() });
+
+      await FIRST.sendTransaction({ to: eoa.address, authorizationList: [authorization] });
+
+      const delegatedAccount = await ethers.getContractAt("RecoverableAccountMock", eoa.address);
+      const hash = ethers.keccak256(RECOVERY_DATA);
+
+      expect(await delegatedAccount.isValidSignature(hash, eoa.signingKey.sign(hash).serialized)).to.equal(
+        "0x1626ba7e",
+      );
+      expect(await delegatedAccount.isValidSignature(hash, signer.signingKey.sign(hash).serialized)).to.equal(
+        "0xffffffff",
+      );
+      expect(await delegatedAccount.isValidSignature(hash, "0x")).to.equal("0xffffffff");
+    });
+  });
+
   describe("validateUserOp", () => {
     it("should revert if called not by the entry point", async () => {
       const userOp = await getUserOp();
