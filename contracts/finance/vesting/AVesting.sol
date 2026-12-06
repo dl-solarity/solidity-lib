@@ -328,7 +328,7 @@ abstract contract AVesting is Initializable {
         if (
             vesting_.vestingStartTime +
                 _schedule.scheduleData.durationInPeriods *
-                _schedule.scheduleData.secondsInPeriod <=
+                    _schedule.scheduleData.secondsInPeriod <=
             block.timestamp
         ) revert VestingPastDate();
 

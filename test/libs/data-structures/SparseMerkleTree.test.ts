@@ -211,7 +211,7 @@ describe("SparseMerkleTree", () => {
       expect(await merkleTree.getUintNodesCount()).to.equal(0);
 
       expect(await merkleTree.isUintCustomHasherSet()).to.be.true;
-      expect(merkleTree.setUintPoseidonHasher()).to.not.be.rejected;
+      await expect(merkleTree.setUintPoseidonHasher()).to.not.be.rejected;
     });
 
     it("should maintain idempotence", async () => {
@@ -554,7 +554,7 @@ describe("SparseMerkleTree", () => {
       expect(await merkleTree.getBytes32NodesCount()).to.equal(0);
 
       expect(await merkleTree.isBytes32CustomHasherSet()).to.be.true;
-      expect(merkleTree.setBytes32PoseidonHasher()).to.not.be.rejected;
+      await expect(merkleTree.setBytes32PoseidonHasher()).to.not.be.rejected;
     });
 
     it("should update existing leaves", async () => {
@@ -703,7 +703,7 @@ describe("SparseMerkleTree", () => {
       expect(await merkleTree.getAddressNodesCount()).to.equal(0);
 
       expect(await merkleTree.isAddressCustomHasherSet()).to.be.true;
-      expect(merkleTree.setAddressPoseidonHasher()).to.not.be.rejected;
+      await expect(merkleTree.setAddressPoseidonHasher()).to.not.be.rejected;
     });
 
     it("should update existing leaves", async () => {

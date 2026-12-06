@@ -776,9 +776,8 @@ library CartesianMerkleTree {
             if (leftRootChildNode.key == 0 || rightRootChildNode.key == 0) {
                 uint64 nodeIdToRemove_ = uint64(rootNodeId_);
 
-                rootNodeId_ = leftRootChildNode.key == 0
-                    ? rootNode.childRight
-                    : rootNode.childLeft;
+                rootNodeId_ =
+                    leftRootChildNode.key == 0 ? rootNode.childRight : rootNode.childLeft;
 
                 ++treaple.deletedNodesCount;
                 delete treaple.nodes[nodeIdToRemove_];
@@ -839,9 +838,8 @@ library CartesianMerkleTree {
         bytes32 key_,
         uint256 desiredProofSize_
     ) private view returns (Proof memory) {
-        desiredProofSize_ = desiredProofSize_ == 0
-            ? _desiredProofSize(treaple)
-            : desiredProofSize_;
+        desiredProofSize_ =
+            desiredProofSize_ == 0 ? _desiredProofSize(treaple) : desiredProofSize_;
 
         Proof memory proof_ = Proof({
             root: _rootMerkleHash(treaple),
@@ -946,10 +944,8 @@ library CartesianMerkleTree {
             return false;
         }
 
-        function(bytes32, bytes32, bytes32) view returns (bytes32) hash3_ = treaple
-            .isCustomHasherSet
-            ? treaple.hash3
-            : _hash3;
+        function(bytes32, bytes32, bytes32) view returns (bytes32) hash3_ =
+            treaple.isCustomHasherSet ? treaple.hash3 : _hash3;
 
         return _processProof(hash3_, proof_) == proof_.root;
     }
@@ -1082,10 +1078,8 @@ library CartesianMerkleTree {
         bytes32 leftNodeKey_,
         bytes32 rightNodeKey_
     ) private view returns (bytes32) {
-        function(bytes32, bytes32, bytes32) view returns (bytes32) hash3_ = treaple
-            .isCustomHasherSet
-            ? treaple.hash3
-            : _hash3;
+        function(bytes32, bytes32, bytes32) view returns (bytes32) hash3_ =
+            treaple.isCustomHasherSet ? treaple.hash3 : _hash3;
 
         return hash3_(nodeKey_, leftNodeKey_, rightNodeKey_);
     }

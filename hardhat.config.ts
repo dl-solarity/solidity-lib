@@ -8,6 +8,12 @@ import hardhatContractSizer from "@solidstate/hardhat-contract-sizer";
 
 const config: HardhatUserConfig = {
   plugins: [hardhatToolboxMochaEthers, hardhatMarkup, hardhatContractSizer],
+  networks: {
+    default: {
+      type: "edr-simulated",
+      hardfork: "prague",
+    },
+  },
   solidity: {
     compilers: [
       {

@@ -181,7 +181,7 @@ library ECDSA512 {
             uint256 mask1_;
             uint256 mask2_;
 
-            for (uint256 bit = 3; bit <= 514; ) {
+            for (uint256 bit = 3; bit <= 514;) {
                 if (bit <= 512) {
                     mask1_ = _getWord(scalar1_, 512 - bit);
                     mask2_ = _getWord(scalar2_, 512 - bit);

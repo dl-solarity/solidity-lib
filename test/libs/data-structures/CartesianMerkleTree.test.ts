@@ -66,7 +66,7 @@ describe("CartesianMerkleTree", () => {
     const directionBits = Array(currentSiblingsIndex / 2).fill(0);
 
     while (true) {
-      let valuesToHash: string[] = [];
+      let valuesToHash: string[];
       let currentSiblings: BytesLike[] = proof.siblings.slice(currentSiblingsIndex - 2, currentSiblingsIndex);
 
       if (currentSiblingsIndex === Number(proof.siblingsLength)) {
@@ -89,7 +89,7 @@ describe("CartesianMerkleTree", () => {
         valuesToHash = [currentSiblings[0].toString(), sortedChildren[0], sortedChildren[1]];
       }
 
-      let nodeHash: string = "";
+      let nodeHash: string;
 
       if (isPoseidonHash) {
         nodeHash = await treaple.hash3(valuesToHash[0], valuesToHash[1], valuesToHash[2]);
@@ -193,7 +193,7 @@ describe("CartesianMerkleTree", () => {
       expect(await treaple.getUintNodesCount()).to.equal(0);
 
       expect(await treaple.isUintCustomHasherSet()).to.be.true;
-      expect(treaple.setUintPoseidonHasher()).to.not.be.rejected;
+      await expect(treaple.setUintPoseidonHasher()).to.not.be.rejected;
     });
 
     it("should maintain deterministic property", async () => {
@@ -238,7 +238,7 @@ describe("CartesianMerkleTree", () => {
       const usedIndexes: number[] = [];
 
       for (let i = 0; i < 10; i++) {
-        let randIndex: number = -1;
+        let randIndex: number;
 
         while (true) {
           const newRandIndex =
@@ -587,7 +587,7 @@ describe("CartesianMerkleTree", () => {
       const usedIndexes: number[] = [];
 
       for (let i = 0; i < 10; i++) {
-        let randIndex: number = -1;
+        let randIndex: number;
 
         while (true) {
           const newRandIndex =
@@ -720,7 +720,7 @@ describe("CartesianMerkleTree", () => {
       const usedIndexes: number[] = [];
 
       for (let i = 0; i < 10; i++) {
-        let randIndex: number = -1;
+        let randIndex: number;
 
         while (true) {
           const newRandIndex =

@@ -53,6 +53,10 @@ contract AdminableProxy is ERC1967Proxy {
         }
     }
 
+    function _unsafeAllowUninitialized() internal pure virtual override returns (bool) {
+        return true;
+    }
+
     function _dispatchUpgradeToAndCall() private {
         (address newImplementation_, bytes memory data_) = abi.decode(
             msg.data[4:],
