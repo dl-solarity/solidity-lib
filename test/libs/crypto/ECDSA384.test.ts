@@ -5,6 +5,8 @@ import { Reverter } from "@test-helpers";
 
 import type { ECDSA384Mock } from "@ethers-v6";
 
+import { p384 } from "@noble/curves/nist.js";
+
 const { ethers, networkHelpers } = await hre.network.connect();
 
 function modifyLeft(value: string, modifier: string): string {
@@ -72,10 +74,35 @@ describe("ECDSA384", () => {
         expect(await ecdsa384.verifySECP384r1WithoutHashing(message, signature, pubKey)).to.be.true;
       });
 
+      it("should verify the signature if the public key is G or -G", async () => {
+        const hashedMessage = ethers.toBeHex(1n, 48);
+
+        for (const privateKey of [1n, p384.Point.CURVE().n - 1n]) {
+          const secretKey = ethers.getBytes(ethers.toBeHex(privateKey, 48));
+
+          const signature = p384.sign(ethers.getBytes(hashedMessage), secretKey, { prehash: false });
+          const pubKey = p384.getPublicKey(secretKey, false).slice(1);
+
+          expect(await ecdsa384.verifySECP384r1WithoutHashing(hashedMessage, signature, pubKey)).to.be.true;
+        }
+      });
+
       it("should not verify invalid signature", async () => {
         const message = "0x0123456789";
 
         expect(await ecdsa384.verifySECP384r1(message, signature, pubKey)).to.be.false;
+      });
+
+      it("should not verify if the result is the point at infinity", async () => {
+        const { p, Gx, Gy } = p384.Point.CURVE();
+
+        expect(
+          await ecdsa384.verifySECP384r1WithoutHashing(
+            ethers.toBeHex(1n, 48),
+            ethers.concat([ethers.toBeHex(1n, 48), ethers.toBeHex(1n, 48)]),
+            ethers.concat([ethers.toBeHex(Gx, 48), ethers.toBeHex(p - Gy, 48)]),
+          ),
+        ).to.be.false;
       });
 
       it("should not verify if U384.eqInteger(inputs_.r, 0) is true", async () => {

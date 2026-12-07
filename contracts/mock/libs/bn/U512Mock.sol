@@ -379,30 +379,13 @@ contract U512Mock {
         bytes memory bBytes_,
         bytes memory mBytes_
     ) external view returns (bytes memory rBytes_) {
-        call512 call_ = U512.initCall();
-
         uint512 a_ = U512.fromBytes(aBytes_);
         uint512 b_ = U512.fromBytes(bBytes_);
         uint512 m_ = U512.fromBytes(mBytes_);
 
-        // uint256 gasBefore_ = gasleft();
-        uint512 result_ = U512.redadd(call_, a_, b_, m_);
-
-        // console.log("redadd gas: ", gasBefore_ - gasleft());
+        uint512 result_ = U512.redadd(a_, b_, m_);
 
         return result_.toBytes();
-    }
-
-    function redaddAlloc(
-        bytes memory aBytes_,
-        bytes memory bBytes_,
-        bytes memory mBytes_
-    ) external view returns (bytes memory rBytes_) {
-        uint512 a_ = U512.fromBytes(aBytes_);
-        uint512 b_ = U512.fromBytes(bBytes_);
-        uint512 m_ = U512.fromBytes(mBytes_);
-
-        return U512.redadd(a_, b_, m_).toBytes();
     }
 
     function redaddAssign(
@@ -410,13 +393,11 @@ contract U512Mock {
         bytes memory bBytes_,
         bytes memory mBytes_
     ) external view returns (bytes memory rBytes_) {
-        call512 call_ = U512.initCall();
-
         uint512 a_ = U512.fromBytes(aBytes_);
         uint512 b_ = U512.fromBytes(bBytes_);
         uint512 m_ = U512.fromBytes(mBytes_);
 
-        U512.redaddAssign(call_, a_, b_, m_);
+        U512.redaddAssign(a_, b_, m_);
 
         return a_.toBytes();
     }
@@ -427,14 +408,12 @@ contract U512Mock {
         bytes memory mBytes_,
         bytes memory toBytes_
     ) external view returns (bytes memory rBytes_) {
-        call512 call_ = U512.initCall();
-
         uint512 a_ = U512.fromBytes(aBytes_);
         uint512 b_ = U512.fromBytes(bBytes_);
         uint512 m_ = U512.fromBytes(mBytes_);
         uint512 to_ = U512.fromBytes(toBytes_);
 
-        U512.redaddAssignTo(call_, a_, b_, m_, to_);
+        U512.redaddAssignTo(a_, b_, m_, to_);
 
         return to_.toBytes();
     }
@@ -509,30 +488,13 @@ contract U512Mock {
         bytes memory bBytes_,
         bytes memory mBytes_
     ) external view returns (bytes memory rBytes_) {
-        call512 call_ = U512.initCall();
-
         uint512 a_ = U512.fromBytes(aBytes_);
         uint512 b_ = U512.fromBytes(bBytes_);
         uint512 m_ = U512.fromBytes(mBytes_);
 
-        // uint256 gasBefore_ = gasleft();
-        uint512 result_ = U512.redsub(call_, a_, b_, m_);
-
-        // console.log("redsub gas: ", gasBefore_ - gasleft());
+        uint512 result_ = U512.redsub(a_, b_, m_);
 
         return result_.toBytes();
-    }
-
-    function redsubAlloc(
-        bytes memory aBytes_,
-        bytes memory bBytes_,
-        bytes memory mBytes_
-    ) external view returns (bytes memory rBytes_) {
-        uint512 a_ = U512.fromBytes(aBytes_);
-        uint512 b_ = U512.fromBytes(bBytes_);
-        uint512 m_ = U512.fromBytes(mBytes_);
-
-        return U512.redsub(a_, b_, m_).toBytes();
     }
 
     function redsubAssign(
@@ -540,13 +502,11 @@ contract U512Mock {
         bytes memory bBytes_,
         bytes memory mBytes_
     ) external view returns (bytes memory rBytes_) {
-        call512 call_ = U512.initCall();
-
         uint512 a_ = U512.fromBytes(aBytes_);
         uint512 b_ = U512.fromBytes(bBytes_);
         uint512 m_ = U512.fromBytes(mBytes_);
 
-        U512.redsubAssign(call_, a_, b_, m_);
+        U512.redsubAssign(a_, b_, m_);
 
         return a_.toBytes();
     }
@@ -557,14 +517,12 @@ contract U512Mock {
         bytes memory mBytes_,
         bytes memory toBytes_
     ) external view returns (bytes memory rBytes_) {
-        call512 call_ = U512.initCall();
-
         uint512 a_ = U512.fromBytes(aBytes_);
         uint512 b_ = U512.fromBytes(bBytes_);
         uint512 m_ = U512.fromBytes(mBytes_);
         uint512 to_ = U512.fromBytes(toBytes_);
 
-        U512.redsubAssignTo(call_, a_, b_, m_, to_);
+        U512.redsubAssignTo(a_, b_, m_, to_);
 
         return to_.toBytes();
     }

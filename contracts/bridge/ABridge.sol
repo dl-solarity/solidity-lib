@@ -34,6 +34,9 @@ import {IBatcher, Batcher} from "./batcher/Batcher.sol";
  * IMPORTANT:
  * All signer addresses must differ in their first (most significant) 8 bits
  * in order to pass bloom (uniqueness) filtering.
+ *
+ * The operation hash does not include the chain id. Bridges deployed at the same address on different chains
+ * must have unique network names, otherwise the signatures are replayable across chains.
  */
 abstract contract ABridge is IBridge, Initializable {
     using Address for address;
@@ -70,6 +73,8 @@ abstract contract ABridge is IBridge, Initializable {
         address[] memory signers_,
         uint256 signaturesThreshold_
     ) internal onlyInitializing {
+        if (assetTypes_.length != handlers_.length) revert InvalidHandlers();
+
         ABridgeStorage storage $ = _getABridgeStorage();
 
         _setBatcher(_batcher());
@@ -230,6 +235,8 @@ abstract contract ABridge is IBridge, Initializable {
 
             $.signers.add(signers_[i]);
         }
+
+        _checkUniqueSigners($.signers.values());
     }
 
     /**
@@ -280,22 +287,26 @@ abstract contract ABridge is IBridge, Initializable {
     function _checkCorrectSigners(address[] memory signers_) internal view virtual {
         ABridgeStorage storage $ = _getABridgeStorage();
 
+        for (uint256 i = 0; i < signers_.length; ++i) {
+            if (!$.signers.contains(signers_[i])) revert InvalidSigner(signers_[i]);
+        }
+
+        _checkUniqueSigners(signers_);
+
+        if (signers_.length < $.signaturesThreshold) revert ThresholdNotMet(signers_.length);
+    }
+
+    function _checkUniqueSigners(address[] memory signers_) internal pure virtual {
         uint256 bitMap_;
 
         for (uint256 i = 0; i < signers_.length; ++i) {
-            address signer_ = signers_[i];
-
-            if (!$.signers.contains(signer_)) revert InvalidSigner(signer_);
-
             // get the topmost byte for bloom filtering
-            uint256 bitKey_ = 2 ** (uint256(uint160(signer_)) >> 152);
+            uint256 bitKey_ = 2 ** (uint256(uint160(signers_[i])) >> 152);
 
-            if (bitMap_ & bitKey_ != 0) revert DuplicateSigner(signer_);
+            if (bitMap_ & bitKey_ != 0) revert DuplicateSigner(signers_[i]);
 
             bitMap_ |= bitKey_;
         }
-
-        if (signers_.length < $.signaturesThreshold) revert ThresholdNotMet(signers_.length);
     }
 
     /**

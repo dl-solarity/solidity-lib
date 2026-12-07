@@ -19,7 +19,6 @@ import {IAdminableProxy} from "../../interfaces/proxy/IAdminableProxy.sol";
  * For more information about proxy logic, please refer to the OpenZeppelin documentation.
  */
 contract AdminableProxy is ERC1967Proxy {
-    // solhint-disable-previous-line immutable-vars-naming
     address private immutable _ADMIN;
 
     error ProxyDeniedAdminAccess();
@@ -51,6 +50,10 @@ contract AdminableProxy is ERC1967Proxy {
         } else {
             revert ProxyDeniedAdminAccess();
         }
+    }
+
+    function _unsafeAllowUninitialized() internal pure virtual override returns (bool) {
+        return true;
     }
 
     function _dispatchUpgradeToAndCall() private {

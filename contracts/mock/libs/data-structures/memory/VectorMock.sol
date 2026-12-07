@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-// solhint-disable
 pragma solidity ^0.8.21;
 
 import {Vector} from "../../../../libs/data-structures/memory/Vector.sol";
@@ -146,6 +145,10 @@ contract VectorMock {
         Vector.UintVector memory vector_ = Vector.newUint(0);
 
         vector_.at(0);
+    }
+
+    function testOversizedNew() external pure {
+        Vector.newUint(2 ** 251);
     }
 
     function testUintFunctionality() external pure {

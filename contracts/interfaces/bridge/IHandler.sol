@@ -11,6 +11,7 @@ interface IHandler {
     error ZeroToken();
     error ZeroReceiver();
     error ZeroAmount();
+    error NonZeroValue();
 
     /**
      * @notice A function to dispatch assets or messages from the origin chain.

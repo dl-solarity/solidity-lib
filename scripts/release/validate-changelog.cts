@@ -2,7 +2,13 @@
 
 import fs from "fs";
 
-import { getChangelogPath, getPkgPath, readJSON, allowedWhenNotRc, allowedWhenRc } from "./helpers/index.cts";
+import {
+  getChangelogPath,
+  getPkgPath,
+  readJSON,
+  allowedWhenNotRc,
+  allowedWhenRc,
+} from "./helpers/index.cts";
 
 import type { Level } from "./helpers/index.cts";
 
@@ -37,7 +43,9 @@ export default function validateChangelog(): void {
   const isRc = /-rc\.\d+$/.test(pkg.version);
   const normalized = firstH2Tag.toLowerCase() as Level;
 
-  const isAllowed = isRc ? allowedWhenRc.has(normalized) : allowedWhenNotRc.has(normalized);
+  const isAllowed = isRc
+    ? allowedWhenRc.has(normalized)
+    : allowedWhenNotRc.has(normalized);
 
   if (!isAllowed) {
     if (isRc) {
@@ -45,7 +53,9 @@ export default function validateChangelog(): void {
         `Project is currently in RC (${pkg.version}). Top H2 tag must be one of [rc, none, release], got "${firstH2Tag}"`,
       );
     } else {
-      fail(`Top H2 tag must be one of [patch, minor, major, none, patch-rc, minor-rc, major-rc], got "${firstH2Tag}"`);
+      fail(
+        `Top H2 tag must be one of [patch, minor, major, none, patch-rc, minor-rc, major-rc], got "${firstH2Tag}"`,
+      );
     }
   }
 
@@ -81,7 +91,7 @@ if (require.main === module) {
     validateChangelog();
     console.log("CHANGELOG.md validation passed.");
   } catch (err: unknown) {
-    console.error(err?.message ?? String(err));
+    console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);
   }
 }

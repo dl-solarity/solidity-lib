@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-// solhint-disable
 pragma solidity ^0.8.21;
 
 import {IERC20Crosschain} from "../../../interfaces/bridge/tokens/IERC20Crosschain.sol";

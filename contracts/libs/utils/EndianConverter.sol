@@ -227,8 +227,8 @@ library EndianConverter {
      */
     function _reverseUint128(uint128 input_) private pure returns (uint128 result_) {
         unchecked {
-            uint128 mask0_ = 0x10000000000000001 *
-                (~uint128((input_ == uint128(0)).toUint()) >> 96);
+            uint128 mask0_ =
+                0x10000000000000001 * (~uint128((input_ == uint128(0)).toUint()) >> 96);
 
             uint128 mask1_ = mask0_ ^ (mask0_ << 16);
             uint128 mask2_ = mask1_ ^ (mask1_ << 8);

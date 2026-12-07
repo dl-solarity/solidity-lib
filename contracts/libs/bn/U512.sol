@@ -7,27 +7,27 @@ type call512 is uint256;
 /**
  * @notice Low-level library that implements unsigned 512-bit arithmetic.
  *
- * | Statistic   | Avg          |
- * | ----------- | ------------ |
- * | add         | 269 gas      |
- * | sub         | 278 gas      |
- * | mul         | 353 gas      |
- * | mod         | 682 gas      |
- * | modinv      | 6083 gas     |
- * | modadd      | 780 gas      |
- * | redadd      | 590 gas      |
- * | modmul      | 1176 gas     |
- * | modsub      | 1017 gas     |
- * | redsub      | 533 gas      |
- * | modexp      | 5981 gas     |
- * | modexpU256  | 692 gas      |
- * | moddiv      | 7092 gas     |
- * | and         | 251 gas      |
- * | or          | 251 gas      |
- * | xor         | 251 gas      |
- * | not         | 216 gas      |
- * | shl         | 272 gas      |
- * | shr         | 272 gas      |
+ * | Statistic   | Avg (Prague) | Avg (Osaka)  |
+ * | ----------- | ------------ | ------------ |
+ * | add         | 267 gas      | 267 gas      |
+ * | sub         | 276 gas      | 276 gas      |
+ * | mul         | 350 gas      | 350 gas      |
+ * | mod         | 680 gas      | 980 gas      |
+ * | modinv      | 6080 gas     | 66155 gas    |
+ * | modadd      | 778 gas      | 1078 gas     |
+ * | redadd      | 460 gas      | 465 gas      |
+ * | modmul      | 1170 gas     | 1482 gas     |
+ * | modsub      | 1039 gas     | 1334 gas     |
+ * | redsub      | 398 gas      | 402 gas      |
+ * | modexp      | 5979 gas     | 66054 gas    |
+ * | modexpU256  | 690 gas      | 1258 gas     |
+ * | moddiv      | 7085 gas     | 67472 gas    |
+ * | and         | 138 gas      | 138 gas      |
+ * | or          | 138 gas      | 138 gas      |
+ * | xor         | 249 gas      | 249 gas      |
+ * | not         | 214 gas      | 214 gas      |
+ * | shl         | 270 gas      | 270 gas      |
+ * | shr         | 270 gas      | 270 gas      |
  *
  * ## Imports:
  *
@@ -648,29 +648,6 @@ library U512 {
     /**
      * @notice Adds two 512-bit unsigned integers under a modulus.
      * @dev This is an optimized version of `modadd` where the inputs must be pre-reduced by `m_`.
-     * @param call_ A memory pointer for precompile call arguments.
-     * @param a_ The first addend, reduced by `m_`.
-     * @param b_ The second addend, reduced by `m_`.
-     * @param m_ The modulus.
-     * @return r_ The result of the modular addition `(a_ + b_) % m_`.
-     */
-    function redadd(
-        call512 call_,
-        uint512 a_,
-        uint512 b_,
-        uint512 m_
-    ) internal pure returns (uint512 r_) {
-        unchecked {
-            r_ = uint512.wrap(_allocate(_UINT512_ALLOCATION));
-
-            _redadd(call_, a_, b_, m_, r_);
-        }
-    }
-
-    /**
-     * @notice Adds two 512-bit unsigned integers under a modulus.
-     * @dev This is an optimized version of `modadd` where the inputs must be pre-reduced by `m_`.
-     * @dev Allocates memory for `call` every time it's called.
      * @param a_ The first addend, reduced by `m_`.
      * @param b_ The second addend, reduced by `m_`.
      * @param m_ The modulus.
@@ -680,45 +657,34 @@ library U512 {
         unchecked {
             r_ = uint512.wrap(_allocate(_UINT512_ALLOCATION));
 
-            // `redadd` doesn't make calls, it only requires 2 words for buffer.
-            call512 call_ = call512.wrap(_allocate(_UINT512_ALLOCATION));
-
-            _redadd(call_, a_, b_, m_, r_);
+            _redadd(a_, b_, m_, r_);
         }
     }
 
     /**
      * @notice Performs modular addition assignment on the first 512-bit unsigned integer addend.
      * @dev This is an optimized version of `modaddAssign` where the inputs must be pre-reduced by `m_`.
-     * @param call_ A memory pointer for precompile call arguments.
      * @param a_ The first addend, reduced by `m_`.
      * @param b_ The second addend, reduced by `m_`.
      * @param m_ The modulus.
      */
-    function redaddAssign(call512 call_, uint512 a_, uint512 b_, uint512 m_) internal pure {
+    function redaddAssign(uint512 a_, uint512 b_, uint512 m_) internal pure {
         unchecked {
-            _redadd(call_, a_, b_, m_, a_);
+            _redadd(a_, b_, m_, a_);
         }
     }
 
     /**
      * @notice Performs modular addition and stores the result in a separate 512-bit unsigned integer.
      * @dev This is an optimized version of `modaddAssignTo` where the inputs must be pre-reduced by `m_`.
-     * @param call_ A memory pointer for precompile call arguments.
      * @param a_ The first addend, reduced by `m_`.
      * @param b_ The second addend, reduced by `m_`.
      * @param m_ The modulus.
      * @param to_ The target 512-bit unsigned integer to store the result.
      */
-    function redaddAssignTo(
-        call512 call_,
-        uint512 a_,
-        uint512 b_,
-        uint512 m_,
-        uint512 to_
-    ) internal pure {
+    function redaddAssignTo(uint512 a_, uint512 b_, uint512 m_, uint512 to_) internal pure {
         unchecked {
-            _redadd(call_, a_, b_, m_, to_);
+            _redadd(a_, b_, m_, to_);
         }
     }
 
@@ -835,29 +801,6 @@ library U512 {
     /**
      * @notice Subtracts one 512-bit unsigned integer from another under a modulus.
      * @dev This is an optimized version of `modsub` where the inputs must be pre-reduced by `m_`.
-     * @param call_ A memory pointer for precompile call arguments.
-     * @param a_ The minuend, reduced by `m_`.
-     * @param b_ The subtrahend, reduced by `m_`.
-     * @param m_ The modulus.
-     * @return r_ The result of the modular subtraction `(a_ - b_) % m_`.
-     */
-    function redsub(
-        call512 call_,
-        uint512 a_,
-        uint512 b_,
-        uint512 m_
-    ) internal pure returns (uint512 r_) {
-        unchecked {
-            r_ = uint512.wrap(_allocate(_UINT512_ALLOCATION));
-
-            _redsub(call_, a_, b_, m_, r_);
-        }
-    }
-
-    /**
-     * @notice Subtracts one 512-bit unsigned integer from another under a modulus.
-     * @dev This is an optimized version of `modsub` where the inputs must be pre-reduced by `m_`.
-     * @dev Allocates memory for `call` every time it's called.
      * @param a_ The minuend, reduced by `m_`.
      * @param b_ The subtrahend, reduced by `m_`.
      * @param m_ The modulus.
@@ -867,45 +810,34 @@ library U512 {
         unchecked {
             r_ = uint512.wrap(_allocate(_UINT512_ALLOCATION));
 
-            // `redsub` doesn't make calls, it only requires 2 words for buffer.
-            call512 call_ = call512.wrap(_allocate(_UINT512_ALLOCATION));
-
-            _redsub(call_, a_, b_, m_, r_);
+            _redsub(a_, b_, m_, r_);
         }
     }
 
     /**
      * @notice Performs modular subtraction assignment on the 512-bit unsigned integer minuend.
      * @dev This is an optimized version of `modsubAssign` where the inputs must be pre-reduced by `m_`.
-     * @param call_ A memory pointer for precompile call arguments.
      * @param a_ The minuend, reduced by `m_`.
      * @param b_ The subtrahend, reduced by `m_`.
      * @param m_ The modulus.
      */
-    function redsubAssign(call512 call_, uint512 a_, uint512 b_, uint512 m_) internal pure {
+    function redsubAssign(uint512 a_, uint512 b_, uint512 m_) internal pure {
         unchecked {
-            _redsub(call_, a_, b_, m_, a_);
+            _redsub(a_, b_, m_, a_);
         }
     }
 
     /**
      * @notice Performs modular subtraction and stores the result in a separate 512-bit unsigned integer.
      * @dev This is an optimized version of `modsubAssignTo` where the inputs must be pre-reduced by `m_`.
-     * @param call_ A memory pointer for precompile call arguments.
      * @param a_ The minuend, reduced by `m_`.
      * @param b_ The subtrahend, reduced by `m_`.
      * @param m_ The modulus.
      * @param to_ The target 512-bit unsigned integer to store the result.
      */
-    function redsubAssignTo(
-        call512 call_,
-        uint512 a_,
-        uint512 b_,
-        uint512 m_,
-        uint512 to_
-    ) internal pure {
+    function redsubAssignTo(uint512 a_, uint512 b_, uint512 m_, uint512 to_) internal pure {
         unchecked {
-            _redsub(call_, a_, b_, m_, to_);
+            _redsub(a_, b_, m_, to_);
         }
     }
 
@@ -1487,30 +1419,31 @@ library U512 {
      * @notice Performs reduced modular addition of two 512-bit unsigned integers.
      * @dev Computes `(a_ + b_) % m_` assuming `a_` and `b_` are already reduced by `m_`.
      */
-    function _redadd(call512 call_, uint512 a_, uint512 b_, uint512 m_, uint512 r_) private pure {
+    function _redadd(uint512 a_, uint512 b_, uint512 m_, uint512 r_) private pure {
         unchecked {
-            uint512 buffer_ = _buffer(call_);
-            bool overflowed_;
-
             assembly {
                 let aWord_ := mload(add(a_, 0x20))
-                let sum_ := add(aWord_, mload(add(b_, 0x20)))
+                let lo_ := add(aWord_, mload(add(b_, 0x20)))
+                let carry_ := lt(lo_, aWord_)
 
-                mstore(add(buffer_, 0x20), sum_)
+                aWord_ := mload(a_)
+                let hi_ := add(aWord_, mload(b_))
+                let overflowed_ := lt(hi_, aWord_)
 
-                sum_ := gt(aWord_, sum_)
-                sum_ := add(sum_, add(mload(a_), mload(b_)))
+                hi_ := add(hi_, carry_)
+                overflowed_ := or(overflowed_, lt(hi_, carry_))
 
-                mstore(buffer_, sum_)
-                overflowed_ := gt(mload(a_), sum_)
+                let mLo_ := mload(add(m_, 0x20))
+                let mHi_ := mload(m_)
+
+                if or(overflowed_, or(gt(hi_, mHi_), and(eq(hi_, mHi_), iszero(lt(lo_, mLo_))))) {
+                    hi_ := sub(sub(hi_, mHi_), lt(lo_, mLo_))
+                    lo_ := sub(lo_, mLo_)
+                }
+
+                mstore(r_, hi_)
+                mstore(add(r_, 0x20), lo_)
             }
-
-            if (overflowed_ || cmp(buffer_, m_) >= 0) {
-                _sub(buffer_, m_, r_);
-                return;
-            }
-
-            assign(buffer_, r_);
         }
     }
 
@@ -1578,17 +1511,27 @@ library U512 {
      * @notice Performs reduced modular subtraction of two 512-bit unsigned integers.
      * @dev Computes `(a_ - b_) % m_` assuming `a_` and `b_` are already reduced by `m_`.
      */
-    function _redsub(call512 call_, uint512 a_, uint512 b_, uint512 m_, uint512 r_) private pure {
+    function _redsub(uint512 a_, uint512 b_, uint512 m_, uint512 r_) private pure {
         unchecked {
-            if (cmp(a_, b_) >= 0) {
-                _sub(a_, b_, r_);
-                return;
+            assembly {
+                let aLo_ := mload(add(a_, 0x20))
+                let bLo_ := mload(add(b_, 0x20))
+                let aHi_ := mload(a_)
+                let bHi_ := mload(b_)
+
+                let lo_ := sub(aLo_, bLo_)
+                let hi_ := sub(sub(aHi_, bHi_), lt(aLo_, bLo_))
+
+                if or(lt(aHi_, bHi_), and(eq(aHi_, bHi_), lt(aLo_, bLo_))) {
+                    let mLo_ := mload(add(m_, 0x20))
+
+                    lo_ := add(lo_, mLo_)
+                    hi_ := add(add(hi_, mload(m_)), lt(lo_, mLo_))
+                }
+
+                mstore(r_, hi_)
+                mstore(add(r_, 0x20), lo_)
             }
-
-            uint512 buffer_ = _buffer(call_);
-
-            _add(a_, m_, buffer_);
-            _sub(buffer_, b_, r_);
         }
     }
 

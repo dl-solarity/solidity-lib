@@ -38,6 +38,7 @@ abstract contract APoolContractsRegistry is Initializable, ADependant {
     bytes32 private constant A_POOL_CONTRACTS_REGISTRY_STORAGE =
         0x8d5dd0f70e3c83ece432cedb954444f19062d979f9fc6b474d5ea33604196f67;
 
+    error InvalidImplementations();
     error NoMappingExists(string poolName);
     error NoPoolsToInject(string poolName);
     error ProxyDoesNotExist(string poolName);
@@ -155,6 +156,8 @@ abstract contract APoolContractsRegistry is Initializable, ADependant {
         string[] memory names_,
         address[] memory newImplementations_
     ) internal virtual {
+        if (names_.length != newImplementations_.length) revert InvalidImplementations();
+
         APoolContractsRegistryStorage storage $ = _getAPoolContractsRegistryStorage();
 
         for (uint256 i = 0; i < names_.length; ++i) {

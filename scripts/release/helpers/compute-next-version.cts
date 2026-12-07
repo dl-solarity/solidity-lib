@@ -3,11 +3,21 @@
 import fs from "fs";
 
 import { allowedWhenNotRc, allowedWhenRc } from "./constants.cts";
-import { bumpBase, parseRc, readJSON, getPkgPath, getChangelogPath } from "./utils.cts";
+import {
+  bumpBase,
+  parseRc,
+  readJSON,
+  getPkgPath,
+  getChangelogPath,
+} from "./utils.cts";
 
 import type { Level } from "./types.cts";
 
-export default function computeNextVersion(): { current: string; level: Level; next: string } {
+export default function computeNextVersion(): {
+  current: string;
+  level: Level;
+  next: string;
+} {
   const pkg = readJSON<{ version: string }>(getPkgPath());
   const changelog = fs.readFileSync(getChangelogPath(), "utf8");
   const match = changelog.match(/^##\s*\[(.+?)\]\s*$/m);
@@ -21,8 +31,13 @@ export default function computeNextVersion(): { current: string; level: Level; n
   const { base, rc } = parseRc(pkg.version);
   const isRc = rc !== null;
 
-  if ((isRc && !allowedWhenRc.has(level)) || (!isRc && !allowedWhenNotRc.has(level))) {
-    throw new Error(`Invalid top H2 tag: ${level} for current version ${pkg.version}`);
+  if (
+    (isRc && !allowedWhenRc.has(level)) ||
+    (!isRc && !allowedWhenNotRc.has(level))
+  ) {
+    throw new Error(
+      `Invalid top H2 tag: ${level} for current version ${pkg.version}`,
+    );
   }
 
   let next: string;
@@ -48,7 +63,9 @@ export default function computeNextVersion(): { current: string; level: Level; n
         break;
       case "rc":
       case "release":
-        throw new Error(`Tag ${level} is only valid when current version is an RC`);
+        throw new Error(
+          `Tag ${level} is only valid when current version is an RC`,
+        );
     }
   } else {
     switch (level) {

@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
-import {IAdminableProxy} from "./AdminableProxy.sol";
+import {IAdminableProxy} from "../../interfaces/proxy/IAdminableProxy.sol";
 
 /**
  * @notice The proxies module
@@ -18,10 +18,14 @@ contract AdminableProxyUpgrader is Ownable {
      * @dev an attempt to upgrade a non-proxy contract will result in revert
      * @param what_ the proxy contract to upgrade
      * @param to_ the new implementation contract
-     * @param data_ arbitrary data the proxy will be called with after the upgrade
+     * @param data_ arbitrary data the proxy will be called with after the upgrade, `msg.value` is forwarded
      */
-    function upgrade(address what_, address to_, bytes calldata data_) external virtual onlyOwner {
-        IAdminableProxy(payable(what_)).upgradeToAndCall(to_, data_);
+    function upgrade(
+        address what_,
+        address to_,
+        bytes calldata data_
+    ) external payable virtual onlyOwner {
+        IAdminableProxy(payable(what_)).upgradeToAndCall{value: msg.value}(to_, data_);
     }
 
     /**

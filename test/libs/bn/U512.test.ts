@@ -292,7 +292,6 @@ describe("U512", () => {
       const to = randomU512();
 
       expect(await u512.redadd(a, b, m)).to.equal(modadd(a, b, m));
-      expect(await u512.redaddAlloc(a, b, m)).to.equal(modadd(a, b, m));
       expect(await u512.redaddAssign(a, b, m)).to.equal(modadd(a, b, m));
       expect(await u512.redaddAssignTo(a, b, m, to)).to.equal(modadd(a, b, m));
     }
@@ -346,7 +345,6 @@ describe("U512", () => {
       const to = randomU512();
 
       expect(await u512.redsub(a, b, m)).to.equal(modsub(a, b, m));
-      expect(await u512.redsubAlloc(a, b, m)).to.equal(modsub(a, b, m));
       expect(await u512.redsubAssign(a, b, m)).to.equal(modsub(a, b, m));
       expect(await u512.redsubAssignTo(a, b, m, to)).to.equal(modsub(a, b, m));
     }

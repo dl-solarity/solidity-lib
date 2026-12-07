@@ -133,6 +133,14 @@ describe("Bridge", () => {
         .to.be.revertedWithCustomError(bridge, "InvalidInitialization")
         .withArgs();
     });
+
+    it("should not initialize with mismatched handlers", async () => {
+      const newBridge = await ethers.deployContract("BridgeMock");
+
+      await expect(newBridge.__BridgeMock_init("sepolia", [1, 2], [erc20Handler], [OWNER.address], 1))
+        .to.be.revertedWithCustomError(newBridge, "InvalidHandlers")
+        .withArgs();
+    });
   });
 
   describe("ERC20 flow", () => {
@@ -210,6 +218,15 @@ describe("Bridge", () => {
       const dispatchData = getTokenDispatchData(ethers.ZeroAddress, wei("1"), ERC20BridgingType.LiquidityPool);
 
       await expect(bridge.dispatch(1, dispatchData)).to.be.revertedWithCustomError(erc20Handler, "ZeroToken");
+    });
+
+    it("should revert when dispatching tokens with value", async () => {
+      const dispatchData = getTokenDispatchData(await erc20.getAddress(), wei("1"), ERC20BridgingType.LiquidityPool);
+
+      await expect(bridge.dispatch(1, dispatchData, { value: 1 })).to.be.revertedWithCustomError(
+        erc20Handler,
+        "NonZeroValue",
+      );
     });
 
     it("should redeem 100 tokens, operationType = Wrapped", async () => {
@@ -565,6 +582,15 @@ describe("Bridge", () => {
   });
 
   describe("Message flow", () => {
+    it("should revert when dispatching message with value", async () => {
+      const dispatchData = ethers.AbiCoder.defaultAbiCoder().encode(["tuple(string, bytes)"], [["sepolia", "0x"]]);
+
+      await expect(bridge.dispatch(3, dispatchData, { value: 1 })).to.be.revertedWithCustomError(
+        messageHandler,
+        "NonZeroValue",
+      );
+    });
+
     it("should dispatch and redeem message", async () => {
       const batchEventData1 = bridge.interface.encodeFunctionData("emitBatchEvent", [1]);
       const batchEventData2 = bridge.interface.encodeFunctionData("emitBatchEvent", [2]);
@@ -607,6 +633,25 @@ describe("Bridge", () => {
 
       expect(await bridge.nonceUsed(operationHash)).to.be.true;
     });
+
+    it("should not collide with native operation hash", async () => {
+      const coder = ethers.AbiCoder.defaultAbiCoder();
+
+      const amount = wei("1");
+      const batch = "0x1234";
+      const nonce = ethers.ZeroHash;
+
+      const nativeData = coder.encode(
+        ["tuple(uint256, address, bytes, bytes32)"],
+        [[amount, ethers.ZeroAddress, batch, nonce]],
+      );
+      const messageBatch = ethers.solidityPacked(["uint256", "address", "bytes"], [amount, ethers.ZeroAddress, batch]);
+      const messageData = coder.encode(["tuple(bytes, bytes32)"], [[messageBatch, nonce]]);
+
+      expect(await nativeHandler.getOperationHash(bridge, "sepolia", nativeData)).to.not.equal(
+        await messageHandler.getOperationHash(bridge, "sepolia", messageData),
+      );
+    });
   });
 
   describe("Signers", () => {
@@ -628,6 +673,14 @@ describe("Bridge", () => {
       await expect(bridge.addSigners(expectedSigners))
         .to.be.revertedWithCustomError(bridge, "InvalidSigner")
         .withArgs(ethers.ZeroAddress);
+    });
+
+    it("should revert when adding signers with the same top byte", async () => {
+      const sameTopByteSigner = ethers.getAddress(OWNER.address.slice(0, 4) + "00".repeat(19));
+
+      await expect(bridge.addSigners([sameTopByteSigner]))
+        .to.be.revertedWithCustomError(bridge, "DuplicateSigner")
+        .withArgs(sameTopByteSigner);
     });
 
     it("should remove signers", async () => {
@@ -719,7 +772,7 @@ describe("Bridge", () => {
       const signature1 = await getSignature(ethers, OWNER, signHash);
       const signature2 = await getSignature(ethers, SECOND, signHash);
 
-      await expect(bridge.checkSignatures(signHash, [signature1, signature2])).to.be.eventually.fulfilled;
+      await expect(bridge.checkSignatures(signHash, [signature1, signature2])).not.to.revert(ethers);
     });
 
     it("should revert when duplicate signers", async () => {

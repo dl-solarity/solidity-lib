@@ -140,6 +140,12 @@ describe("Diamond", () => {
           .withArgs(await dummyInit.getAddress(), initWithError);
       });
 
+      it("should revert if init has no code", async () => {
+        await expect(diamond.diamondCutLong(facets, SECOND.address, "0x"))
+          .to.be.revertedWithCustomError(diamond, "InitFacetHasNoCode")
+          .withArgs(SECOND.address);
+      });
+
       it("should revert if init function reverted with message", async () => {
         const initWithErrorMsg = dummyInit.initWithErrorMsg.fragment.selector;
         await expect(diamond.diamondCutLong(facets, await dummyInit.getAddress(), initWithErrorMsg))
@@ -176,6 +182,13 @@ describe("Diamond", () => {
         await expect(diamond.diamondCutShort(facets))
           .to.be.revertedWithCustomError(diamond, "FacetIsZeroAddress")
           .withArgs();
+      });
+
+      it("should not add facet without code", async () => {
+        facets[0].facetAddress = SECOND.address;
+        await expect(diamond.diamondCutShort(facets))
+          .to.be.revertedWithCustomError(diamond, "FacetHasNoCode")
+          .withArgs(SECOND.address);
       });
 
       it("should not add facet when no selectors provided", async () => {
@@ -247,11 +260,23 @@ describe("Diamond", () => {
         expect(await diamond.facetAddress(selectors[0])).to.equal(ethers.ZeroAddress);
       });
 
-      it("should not remove facet when facet is zero address", async () => {
+      it("should remove selectors when facet is zero address", async () => {
+        facets[0].action = FacetAction.Add;
+        await diamond.diamondCutShort(facets);
+
+        facets[0].action = FacetAction.Remove;
+        facets[0].facetAddress = ethers.ZeroAddress;
+        await diamond.diamondCutShort(facets);
+
+        expect(await diamond.facets()).to.deep.equal([]);
+        expect(await diamond.facetAddress(selectors[0])).to.equal(ethers.ZeroAddress);
+      });
+
+      it("should not remove not added selectors when facet is zero address", async () => {
         facets[0].facetAddress = ethers.ZeroAddress;
         await expect(diamond.diamondCutShort(facets))
-          .to.be.revertedWithCustomError(diamond, "FacetIsZeroAddress")
-          .withArgs();
+          .to.be.revertedWithCustomError(diamond, "NoFacetForSelector")
+          .withArgs(selectors[0]);
       });
 
       it("should not remove facet when no selectors provided", async () => {
@@ -361,6 +386,17 @@ describe("Diamond", () => {
         await expect(diamond.diamondCutShort(facets))
           .to.be.revertedWithCustomError(diamond, "SelectorIsAlreadyInThisFaucet")
           .withArgs(facets[0].functionSelectors[0], facets[0].facetAddress);
+      });
+
+      it("should not replace facet without code", async () => {
+        facets[0].action = FacetAction.Add;
+        await diamond.diamondCutShort(facets);
+
+        facets[0].action = FacetAction.Replace;
+        facets[0].facetAddress = SECOND.address;
+        await expect(diamond.diamondCutShort(facets))
+          .to.be.revertedWithCustomError(diamond, "FacetHasNoCode")
+          .withArgs(SECOND.address);
       });
 
       it("should not replace facet if selector is not registered", async () => {

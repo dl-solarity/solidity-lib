@@ -15,7 +15,7 @@ import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProo
  * "root-construction" function together with the corresponding tree branches. The function will then check the
  * roots equality. If the roots match, the element belongs to the whitelist.
  *
- * Note: the branch nodes are sorted numerically.
+ * Note: the branch nodes are sorted numerically. The `onlyWhitelisted` leaves are double hashed.
  */
 abstract contract AMerkleWhitelisted {
     using MerkleProof for bytes32[];
@@ -32,7 +32,8 @@ abstract contract AMerkleWhitelisted {
     error UserNotWhitelisted(address user);
 
     modifier onlyWhitelisted(bytes memory data_, bytes32[] memory merkleProof_) {
-        if (!_isWhitelisted(keccak256(data_), merkleProof_)) revert LeafNotWhitelisted(data_);
+        if (!_isWhitelisted(keccak256(bytes.concat(keccak256(data_))), merkleProof_))
+            revert LeafNotWhitelisted(data_);
         _;
     }
 

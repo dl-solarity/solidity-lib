@@ -109,6 +109,12 @@ describe("PoolContractsRegistry", () => {
       expect(await poolContractsRegistry.getProxyBeacon(NAME_1)).not.to.equal(ethers.ZeroAddress);
     });
 
+    it("should not set mismatched implementations", async () => {
+      await expect(poolContractsRegistry.setNewImplementations([NAME_1], []))
+        .to.be.revertedWithCustomError(poolContractsRegistry, "InvalidImplementations")
+        .withArgs();
+    });
+
     it("should not get not existing implementation", async () => {
       await expect(poolContractsRegistry.getImplementation(NAME_1))
         .to.be.revertedWithCustomError(poolContractsRegistry, "NoMappingExists")

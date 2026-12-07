@@ -28,6 +28,8 @@ contract MessageHandler is IHandler {
      * @inheritdoc IHandler
      */
     function dispatch(bytes calldata dispatchDetails_) external payable virtual {
+        if (msg.value != 0) revert NonZeroValue();
+
         MessageDispatchData memory dispatch_ = abi.decode(dispatchDetails_, (MessageDispatchData));
 
         emit DispatchedMessage(dispatch_.network, dispatch_.batch);
@@ -52,7 +54,6 @@ contract MessageHandler is IHandler {
     ) external view virtual returns (bytes32) {
         MessageRedeemData memory redeem_ = abi.decode(redeemDetails_, (MessageRedeemData));
 
-        return
-            keccak256(abi.encodePacked(redeem_.batch, redeem_.nonce, network_, address(bridge_)));
+        return keccak256(abi.encode(redeem_.batch, redeem_.nonce, network_, address(bridge_)));
     }
 }

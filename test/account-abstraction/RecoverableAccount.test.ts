@@ -506,6 +506,26 @@ describe("RecoverableAccount", () => {
     });
   });
 
+  describe("isValidSignature", () => {
+    it("should accept only the account key signatures", async () => {
+      const eoa = ethers.Wallet.createRandom().connect(ethers.provider);
+      const authorization = await eoa.authorize({ address: await account.getAddress() });
+
+      await FIRST.sendTransaction({ to: eoa.address, authorizationList: [authorization] });
+
+      const delegatedAccount = await ethers.getContractAt("RecoverableAccountMock", eoa.address);
+      const hash = ethers.keccak256(RECOVERY_DATA);
+
+      expect(await delegatedAccount.isValidSignature(hash, eoa.signingKey.sign(hash).serialized)).to.equal(
+        "0x1626ba7e",
+      );
+      expect(await delegatedAccount.isValidSignature(hash, signer.signingKey.sign(hash).serialized)).to.equal(
+        "0xffffffff",
+      );
+      expect(await delegatedAccount.isValidSignature(hash, "0x")).to.equal("0xffffffff");
+    });
+  });
+
   describe("validateUserOp", () => {
     it("should revert if called not by the entry point", async () => {
       const userOp = await getUserOp();
@@ -527,8 +547,20 @@ describe("RecoverableAccount", () => {
       await networkHelpers.setBalance(await entryPoint.getAddress(), wei(1));
       const entryPointAccount = await ethers.provider.getSigner(await entryPoint.getAddress());
 
-      await expect(account.connect(entryPointAccount).validateUserOp(userOp, userOpHash, 1n)).to.be.eventually
-        .fulfilled;
+      await expect(account.connect(entryPointAccount).validateUserOp(userOp, userOpHash, 1n)).not.to.revert(ethers);
+    });
+
+    it("should return failure if signature is malformed", async () => {
+      const userOp = await getUserOp();
+
+      userOp.signature = (await getSignature(userOp)) + "00";
+
+      const userOpHash = await entryPoint.getUserOpHash(userOp);
+
+      await networkHelpers.impersonateAccount(await entryPoint.getAddress());
+      const entryPointAccount = await ethers.provider.getSigner(await entryPoint.getAddress());
+
+      expect(await account.connect(entryPointAccount).validateUserOp.staticCall(userOp, userOpHash, 0n)).to.equal(1n);
     });
   });
 });

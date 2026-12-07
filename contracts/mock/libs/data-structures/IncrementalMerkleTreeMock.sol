@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-// solhint-disable
 pragma solidity ^0.8.21;
 
 import {IncrementalMerkleTree} from "../../../libs/data-structures/IncrementalMerkleTree.sol";
@@ -70,7 +69,7 @@ contract IncrementalMerkleTreeMock {
     function verifyUintProof(
         bytes32[] memory siblings_,
         uint256 directionBits_,
-        bytes32 element_,
+        uint256 element_,
         bytes32 root_
     ) external view returns (bool) {
         return _uintTree.verifyProof(siblings_, directionBits_, element_, root_);
@@ -88,7 +87,7 @@ contract IncrementalMerkleTreeMock {
     function verifyAddressProof(
         bytes32[] memory siblings_,
         uint256 directionBits_,
-        bytes32 element_,
+        address element_,
         bytes32 root_
     ) external view returns (bool) {
         return _addressTree.verifyProof(siblings_, directionBits_, element_, root_);
@@ -97,9 +96,16 @@ contract IncrementalMerkleTreeMock {
     function processIMTProof(
         bytes32[] memory siblings_,
         uint256 directionBits_,
-        bytes32 leaf_
+        bytes32 element_
     ) external view returns (bytes32) {
-        return IncrementalMerkleTree.processProof(_keccak256, siblings_, directionBits_, leaf_);
+        return
+            IncrementalMerkleTree.processProof(
+                _keccak256Leaf,
+                _keccak256,
+                siblings_,
+                directionBits_,
+                element_
+            );
     }
 
     function getUintTreeHeight() external view returns (uint256) {
@@ -144,6 +150,10 @@ contract IncrementalMerkleTreeMock {
 
     function _hash2(bytes32 element1_, bytes32 element2_) internal pure returns (bytes32) {
         return bytes32(PoseidonUnit2L.poseidon([uint256(element1_), uint256(element2_)]));
+    }
+
+    function _keccak256Leaf(bytes32 element_) internal pure returns (bytes32) {
+        return keccak256(abi.encode(element_));
     }
 
     function _keccak256(

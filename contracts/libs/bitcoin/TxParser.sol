@@ -8,6 +8,10 @@ import {EndianConverter} from "../utils/EndianConverter.sol";
 /**
  * @notice A library for parsing Bitcoin transactions.
  * Provides functions for parsing, formatting, and transaction ID calculation
+ *
+ * IMPORTANT:
+ * The txid does not commit to the witness data. If the parsed witnesses are relied upon, the wtxid
+ * must be verified against the witness commitment of the block's coinbase transaction.
  */
 library TxParser {
     using LibBytes for bytes;
@@ -73,7 +77,7 @@ library TxParser {
 
         position_ += 4;
 
-        if (tx_.version != 1 && tx_.version != 2) {
+        if (tx_.version < 1 || tx_.version > 3) {
             revert UnsupportedVersion(tx_.version);
         }
 
@@ -224,7 +228,7 @@ library TxParser {
         {
             uint256 version_ = uint8(bytes1(data_[0]));
 
-            if (version_ < 1 || version_ > 2) {
+            if (version_ < 1 || version_ > 3) {
                 return false;
             }
         }
@@ -270,6 +274,8 @@ library TxParser {
             offset_ += 32; // previousHash
             offset_ += 4; // previousIndex
 
+            if (!_isCuintInBounds(data_, offset_, sizeWithoutLocktime_)) return false;
+
             (scriptLen_, lenSize_) = _parseCuint(data_, offset_);
 
             offset_ += scriptLen_ + lenSize_;
@@ -280,6 +286,8 @@ library TxParser {
 
             offset_ += 4; // sequence
         }
+
+        if (!_isCuintInBounds(data_, offset_, sizeWithoutLocktime_)) return false;
 
         uint256 outputCount_;
         (outputCount_, lenSize_) = _parseCuint(data_, offset_);
@@ -294,6 +302,8 @@ library TxParser {
         for (uint256 i = 0; i < outputCount_; ++i) {
             offset_ += 8; // value
 
+            if (!_isCuintInBounds(data_, offset_, sizeWithoutLocktime_)) return false;
+
             (scriptLen_, lenSize_) = _parseCuint(data_, offset_);
 
             offset_ += scriptLen_ + lenSize_;
@@ -305,6 +315,8 @@ library TxParser {
 
         if (hasWitness_) {
             for (uint256 i = 0; i < inputCount_; ++i) {
+                if (!_isCuintInBounds(data_, offset_, sizeWithoutLocktime_)) return false;
+
                 uint256 witnessCount_;
 
                 (witnessCount_, lenSize_) = _parseCuint(data_, offset_);
@@ -316,6 +328,8 @@ library TxParser {
                 }
 
                 for (uint256 j = 0; j < witnessCount_; ++j) {
+                    if (!_isCuintInBounds(data_, offset_, sizeWithoutLocktime_)) return false;
+
                     uint256 witnessLen_;
 
                     (witnessLen_, lenSize_) = _parseCuint(data_, offset_);
@@ -525,6 +539,22 @@ library TxParser {
         value_ = uint64(bytes8(data_.slice(offset_ + 1, offset_ + 9))).uint64LEtoBE();
 
         return (value_, 9);
+    }
+
+    function _isCuintInBounds(
+        bytes memory data_,
+        uint256 offset_,
+        uint256 end_
+    ) private pure returns (bool) {
+        if (offset_ >= end_) return false;
+
+        uint8 firstByte_ = uint8(data_[offset_]);
+
+        if (firstByte_ < 0xfd) return true;
+        if (firstByte_ == 0xfd) return offset_ + 3 <= end_;
+        if (firstByte_ == 0xfe) return offset_ + 5 <= end_;
+
+        return offset_ + 9 <= end_;
     }
 
     /**

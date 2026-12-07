@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.21;
-// solhint-disable-previous-line one-contract-per-file
 
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
 /**
  * @notice AVL Tree module
  *
- * This library provides implementation of three sets with dynamic `value` types:
+ * This library provides implementation of three maps with dynamic `value` types:
  * `UintAVL`, `Bytes32AVL` and `AddressAVL`.
  *
  * Each element in the tree has a bytes32 `key` field to allow storing values
@@ -189,7 +188,7 @@ library AvlTree {
     /**
      * @notice The function to set a custom comparator function, that will be used to build the bytes32 tree.
      * @param tree self.
-     * @param comparator_ The function that accepts keys and values of the nodes to compare.
+     * @param comparator_ The function that accepts keys of the nodes to compare.
      */
     function setComparator(
         Bytes32AVL storage tree,
@@ -301,7 +300,7 @@ library AvlTree {
     /**
      * @notice The function to set a custom comparator function, that will be used to build the address tree.
      * @param tree self.
-     * @param comparator_ The function that accepts keys and values of the nodes to compare.
+     * @param comparator_ The function that accepts keys of the nodes to compare.
      */
     function setComparator(
         AddressAVL storage tree,
@@ -470,8 +469,6 @@ library AvlTree {
         bytes32 value_,
         function(bytes32, bytes32) view returns (int256) comparator_
     ) private returns (uint64) {
-        int256 comparison_ = comparator_(key_, _tree[node_].key);
-
         if (_tree[node_].key == 0) {
             _tree[index_] = Node({
                 key: key_,
@@ -484,6 +481,8 @@ library AvlTree {
 
             return index_;
         }
+
+        int256 comparison_ = comparator_(key_, _tree[node_].key);
 
         if (comparison_ < 0) {
             _tree[node_].left = _insertNode(

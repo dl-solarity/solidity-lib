@@ -63,7 +63,7 @@ library PriorityQueue {
 
     /**
      * @notice The function to remove a specific element from the uint256 queue. O(n) complex for search + O(log(n)) for removal
-     * In case of duplicate elements, removes the one with the highest priority.
+     * In case of duplicate elements, removes the first one found (not necessarily the one with the highest priority).
      * @param queue self
      * @param value_ the element value to remove
      * @return true if element was found and removed, false otherwise
@@ -150,7 +150,7 @@ library PriorityQueue {
 
     /**
      * @notice The function to remove a specific element from the bytes32 queue. O(n) complex for search + O(log(n)) for removal
-     * In case of duplicate elements, removes the one with the highest priority.
+     * In case of duplicate elements, removes the first one found (not necessarily the one with the highest priority).
      */
     function remove(Bytes32Queue storage queue, bytes32 value_) internal returns (bool) {
         return _remove(queue._queue, value_);
@@ -222,7 +222,7 @@ library PriorityQueue {
 
     /**
      * @notice The function to remove a specific element from the address queue. O(n) complex for search + O(log(n)) for removal
-     * In case of duplicate elements, removes the one with the highest priority.
+     * In case of duplicate elements, removes the first one found (not necessarily the one with the highest priority).
      */
     function remove(AddressQueue storage queue, address value_) internal returns (bool) {
         return _remove(queue._queue, bytes32(uint256(uint160(value_))));

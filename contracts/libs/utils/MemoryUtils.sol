@@ -49,7 +49,9 @@ library MemoryUtils {
         uint256 size_
     ) internal view {
         assembly {
-            pop(staticcall(gas(), 4, sourcePointer_, size_, destinationPointer_, size_))
+            if iszero(staticcall(gas(), 4, sourcePointer_, size_, destinationPointer_, size_)) {
+                revert(0, 0)
+            }
         }
     }
 

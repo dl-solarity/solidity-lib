@@ -4,7 +4,14 @@ import fs from "fs";
 
 import computeNextVersion from "./helpers/compute-next-version.cts";
 
-import { getTopSection, readJSON, writeJSON, getPkgPath, getChangelogPath, validateReleaseTopSection } from "./helpers/index.cts";
+import {
+  getTopSection,
+  readJSON,
+  writeJSON,
+  getPkgPath,
+  getChangelogPath,
+  validateReleaseTopSection,
+} from "./helpers/index.cts";
 
 import type { Core } from "./helpers/index.cts";
 

@@ -5,7 +5,6 @@
 [![Tests](https://github.com/dl-solarity/solidity-lib/actions/workflows/tests.yml/badge.svg)](https://github.com/dl-solarity/solidity-lib/actions/workflows/tests.yml)
 [![Docs](https://img.shields.io/badge/docs-%F0%9F%93%84-yellow)](https://docs.solarity.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![GitPOAP Badge](https://public-api.gitpoap.io/v1/repo/dl-solarity/solidity-lib/badge)](https://www.gitpoap.io/gh/dl-solarity/solidity-lib)
 
 # Solarity Solidity Library
 
@@ -82,7 +81,7 @@ contracts
 │   │   ├── EndianConverter — "Convert between little-endian and big-endian formats"
 │   │   ├── MemoryUtils — "Functions for memory manipulation"
 │   │   ├── ReturnDataProxy — "Bypass extra returndata copy when returning data"
-│   │   └── Typecaster — "Cast between various Solidity types"
+│   │   └── TypeCaster — "Cast between various Solidity types"
 │   └── zkp
 │       ├── Groth16VerifierHelper — "Simplify integration with Groth16 proofs"
 │       └── PlonkVerifierHelper — "Simplify integration with Plonk proofs"

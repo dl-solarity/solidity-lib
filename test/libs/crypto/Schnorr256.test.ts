@@ -5,9 +5,9 @@ import { Reverter } from "@test-helpers";
 
 import type { Schnorr256Mock } from "@ethers-v6";
 
-import type { AffinePoint } from "@noble/curves/abstract/curve";
-import { secp256k1 } from "@noble/curves/secp256k1";
-import { bytesToNumberBE } from "@noble/curves/utils";
+import type { AffinePoint } from "@noble/curves/abstract/curve.js";
+import { secp256k1 } from "@noble/curves/secp256k1.js";
+import { bytesToNumberBE } from "@noble/curves/utils.js";
 
 const { ethers, networkHelpers } = await hre.network.connect();
 
@@ -141,7 +141,7 @@ describe("Schnorr256", () => {
 
       const hashedMessage = ethers.keccak256("0x1337");
 
-      const t = bytesToNumberBE(secp256k1.utils.randomPrivateKey());
+      const t = bytesToNumberBE(secp256k1.utils.randomSecretKey());
       const T = secp256k1.Point.BASE.multiply(t).toAffine();
 
       const { signature } = schnorrAdaptorSign(hashedMessage, privKey, pubKey, T);
@@ -154,8 +154,8 @@ describe("Schnorr256", () => {
 
       const hashedMessage = ethers.keccak256("0x1337");
 
-      const t = bytesToNumberBE(secp256k1.utils.randomPrivateKey());
-      const t2 = bytesToNumberBE(secp256k1.utils.randomPrivateKey());
+      const t = bytesToNumberBE(secp256k1.utils.randomSecretKey());
+      const t2 = bytesToNumberBE(secp256k1.utils.randomSecretKey());
 
       const T = secp256k1.Point.BASE.multiply(t).toAffine();
       const T2 = secp256k1.Point.BASE.multiply(t2).toAffine();
@@ -178,7 +178,7 @@ describe("Schnorr256", () => {
 
       const hashedMessage = ethers.keccak256("0x1337");
 
-      const t = bytesToNumberBE(secp256k1.utils.randomPrivateKey());
+      const t = bytesToNumberBE(secp256k1.utils.randomSecretKey());
       const T = secp256k1.Point.BASE.multiply(t).toAffine();
 
       const { signature: adaptorSignature, RT, e } = schnorrAdaptorSign(hashedMessage, privKey, pubKey, T);

@@ -17,6 +17,10 @@ import {ADiamondStorage} from "./ADiamondStorage.sol";
  * the facet itself.
  *
  * If you wish to add a receive() function, attach a "0x00000000" selector to a facet that has such a function.
+ *
+ * IMPORTANT:
+ * The `DIAMOND_STORAGE_SLOT` is the same as in the EIP-2535 reference implementation, but the storage layout differs.
+ * Facets built on the reference `LibDiamond` (e.g. its cut, loupe, or ownership facets) must not be added to this diamond.
  */
 contract Diamond is ADiamondStorage {
     using EnumerableSet for EnumerableSet.Bytes32Set;
@@ -37,6 +41,8 @@ contract Diamond is ADiamondStorage {
     event DiamondCut(Facet[] facets, address initFacet, bytes initData);
 
     error FacetIsZeroAddress();
+    error FacetHasNoCode(address facet);
+    error InitFacetHasNoCode(address initFacet);
     error InitializationReverted(address initFacet, bytes initData);
     error NoSelectorsProvided();
     error NoFacetForSelector(bytes4 selector);
@@ -49,7 +55,6 @@ contract Diamond is ADiamondStorage {
     /**
      * @notice The payable fallback function that delegatecall's the facet with associated selector
      */
-    // solhint-disable-next-line
     fallback() external payable virtual {
         address facet_ = facetAddress(msg.sig);
 
@@ -111,6 +116,8 @@ contract Diamond is ADiamondStorage {
     function _addFacet(address facet_, bytes4[] memory selectors_) internal virtual {
         _checkIfFacetIsValid(facet_, selectors_);
 
+        if (facet_.code.length == 0) revert FacetHasNoCode(facet_);
+
         DStorage storage _ds = _getDiamondStorage();
 
         for (uint256 i = 0; i < selectors_.length; ++i) {
@@ -126,24 +133,29 @@ contract Diamond is ADiamondStorage {
 
     /**
      * @notice The internal function to remove facets from the diamond
-     * @param facet_ the implementation to be removed. The facet itself will be removed only if there are no selectors left
+     * @param facet_ the implementation to be removed or address(0) to remove the selectors from any facet as in EIP-2535.
+     * The facet itself will be removed only if there are no selectors left
      * @param selectors_ the selectors of that implementation to be removed
      */
     function _removeFacet(address facet_, bytes4[] memory selectors_) internal virtual {
-        _checkIfFacetIsValid(facet_, selectors_);
+        if (selectors_.length == 0) revert NoSelectorsProvided();
 
         DStorage storage _ds = _getDiamondStorage();
 
         for (uint256 i = 0; i < selectors_.length; ++i) {
-            if (_ds.selectorToFacet[selectors_[i]] != facet_)
-                revert SelectorFromAnotherFacet(selectors_[i]);
+            bytes4 selector_ = selectors_[i];
+            address oldFacet_ = _ds.selectorToFacet[selector_];
 
-            _ds.selectorToFacet[selectors_[i]] = address(0);
-            _ds.facetToSelectors[facet_].remove(bytes32(selectors_[i]));
-        }
+            if (facet_ != address(0) && oldFacet_ != facet_)
+                revert SelectorFromAnotherFacet(selector_);
+            if (oldFacet_ == address(0)) revert NoFacetForSelector(selector_);
 
-        if (_ds.facetToSelectors[facet_].length() == 0) {
-            _ds.facets.remove(facet_);
+            _ds.selectorToFacet[selector_] = address(0);
+            _ds.facetToSelectors[oldFacet_].remove(bytes32(selector_));
+
+            if (_ds.facetToSelectors[oldFacet_].length() == 0) {
+                _ds.facets.remove(oldFacet_);
+            }
         }
     }
 
@@ -154,6 +166,8 @@ contract Diamond is ADiamondStorage {
      */
     function _updateFacet(address facet_, bytes4[] memory selectors_) internal virtual {
         _checkIfFacetIsValid(facet_, selectors_);
+
+        if (facet_.code.length == 0) revert FacetHasNoCode(facet_);
 
         DStorage storage _ds = _getDiamondStorage();
 
@@ -189,7 +203,8 @@ contract Diamond is ADiamondStorage {
             return;
         }
 
-        // solhint-disable-next-line
+        if (initFacet_.code.length == 0) revert InitFacetHasNoCode(initFacet_);
+
         (bool success_, bytes memory err_) = initFacet_.delegatecall(initData_);
 
         if (!success_) {

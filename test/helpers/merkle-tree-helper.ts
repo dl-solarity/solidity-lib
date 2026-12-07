@@ -31,10 +31,3 @@ export function buildSparseMerkleTree(leaves: any, height: number, hashFn: any =
     sortPairs: false,
   });
 }
-
-export function addElementToTree(tree: MerkleTree, element: any, hashFn: any = keccak256) {
-  return new MerkleTree([...tree.getLeaves(), element], hashFn, {
-    hashLeaves: true,
-    sortPairs: true,
-  });
-}

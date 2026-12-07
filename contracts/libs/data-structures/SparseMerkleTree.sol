@@ -1119,11 +1119,6 @@ library SparseMerkleTree {
      * If no custom hash functions are configured, default hashing implementations are used instead.
      */
     function _verifyProof(SMT storage tree, Proof memory proof_) private view returns (bool) {
-        // invalid exclusion proof
-        if (!proof_.existence && proof_.auxExistence && proof_.key == proof_.auxKey) {
-            return false;
-        }
-
         (
             function(bytes32, bytes32) view returns (bytes32) hash2_,
             function(bytes32, bytes32, bytes32) view returns (bytes32) hash3_
@@ -1137,6 +1132,11 @@ library SparseMerkleTree {
         function(bytes32, bytes32, bytes32) view returns (bytes32) hash3_,
         Proof memory proof_
     ) private view returns (bytes32) {
+        // invalid exclusion proof
+        if (!proof_.existence && proof_.auxExistence && proof_.key == proof_.auxKey) {
+            return ZERO_HASH;
+        }
+
         bytes32 computedHash_;
 
         if (proof_.existence) {
@@ -1223,9 +1223,7 @@ library SparseMerkleTree {
             if (node_.nodeType == NodeType.EMPTY) {
                 break;
             } else if (node_.nodeType == NodeType.LEAF) {
-                if (node_.key == key_) {
-                    break;
-                }
+                break;
             } else {
                 if ((uint256(key_) >> i) & 1 == 1) {
                     nextNodeId_ = node_.childRight;

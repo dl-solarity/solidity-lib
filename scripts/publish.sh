@@ -10,7 +10,7 @@ function printHelp {
 
           Flags:
             -h, --help       Show this help message.
-            -p, --public     Publish with `--access public` flag."
+            -p, --public     Publish with \`--access public\` flag."
 }
 
 function parseArgs {

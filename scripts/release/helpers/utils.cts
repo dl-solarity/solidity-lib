@@ -40,7 +40,10 @@ export function parseRc(version: string): { base: string; rc: number | null } {
   return { base, rc };
 }
 
-export function bumpBase(version: string, level: Extract<Level, "major" | "minor" | "patch" | "none">): string {
+export function bumpBase(
+  version: string,
+  level: Extract<Level, "major" | "minor" | "patch" | "none">,
+): string {
   const [majorStr, minorStr, patchStr] = version.split(".");
   const major = parseInt(majorStr, 10);
   const minor = parseInt(minorStr, 10);
@@ -116,11 +119,19 @@ export function validateReleaseTopSection({
 
   const normalized = String(level).toLowerCase() as Level;
 
-  if (!(pkgIsRc ? allowedWhenRc.has(normalized) : allowedWhenNotRc.has(normalized))) {
+  if (
+    !(pkgIsRc
+      ? allowedWhenRc.has(normalized)
+      : allowedWhenNotRc.has(normalized))
+  ) {
     if (pkgIsRc) {
-      throw new Error("Top H2 tag must be one of rc|none|release when current version is an RC");
+      throw new Error(
+        "Top H2 tag must be one of rc|none|release when current version is an RC",
+      );
     } else {
-      throw new Error("Top H2 tag must be one of patch|minor|major|none|patch-rc|minor-rc|major-rc when not in RC");
+      throw new Error(
+        "Top H2 tag must be one of patch|minor|major|none|patch-rc|minor-rc|major-rc when not in RC",
+      );
     }
   }
 

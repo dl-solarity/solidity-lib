@@ -6,6 +6,10 @@ import {AMultiOwnable} from "../../../access/AMultiOwnable.sol";
 
 /**
  * @notice The MultiOwnable preset of PoolContractsRegistry
+ *
+ * IMPORTANT:
+ * The initialization is not access controlled and sets the caller as the owner. Initialize the registry
+ * in the deployment transaction, e.g. via `addProxyContractAndCall`, otherwise the initialization may be front-run.
  */
 abstract contract AMultiOwnablePoolContractsRegistry is APoolContractsRegistry, AMultiOwnable {
     /**

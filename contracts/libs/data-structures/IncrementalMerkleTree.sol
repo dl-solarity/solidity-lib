@@ -60,6 +60,7 @@ library IncrementalMerkleTree {
     error NewHeightMustBeGreater(uint256 currentHeight, uint256 newHeight);
     error TreeIsNotEmpty();
     error TreeIsFull();
+    error HeightExceedsHardCap(uint256 height);
 
     /**
      * @notice The function to set the height of the uint256 tree.
@@ -117,7 +118,7 @@ library IncrementalMerkleTree {
      * @param tree self.
      * @param siblings_ The siblings of the leaf.
      * @param directionBits_ The direction bits of the leaf.
-     * @param leaf_ The leaf.
+     * @param element_ The element.
      * @param root_ The root hash of the tree to verify against.
      * @return True if the proof is valid, false otherwise.
      */
@@ -125,10 +126,10 @@ library IncrementalMerkleTree {
         UintIMT storage tree,
         bytes32[] memory siblings_,
         uint256 directionBits_,
-        bytes32 leaf_,
+        uint256 element_,
         bytes32 root_
     ) internal view returns (bool) {
-        return _verifyProof(tree._tree, siblings_, directionBits_, leaf_, root_);
+        return _verifyProof(tree._tree, siblings_, directionBits_, bytes32(element_), root_);
     }
 
     /**
@@ -218,7 +219,7 @@ library IncrementalMerkleTree {
      * @param tree self.
      * @param siblings_ The siblings of the leaf.
      * @param directionBits_ The direction bits of the leaf.
-     * @param leaf_ The leaf.
+     * @param element_ The element.
      * @param root_ The root hash of the tree to verify against.
      * @return True if the proof is valid, false otherwise.
      */
@@ -226,29 +227,31 @@ library IncrementalMerkleTree {
         Bytes32IMT storage tree,
         bytes32[] memory siblings_,
         uint256 directionBits_,
-        bytes32 leaf_,
+        bytes32 element_,
         bytes32 root_
     ) internal view returns (bool) {
-        return _verifyProof(tree._tree, siblings_, directionBits_, leaf_, root_);
+        return _verifyProof(tree._tree, siblings_, directionBits_, element_, root_);
     }
 
     /**
      * @notice The function to process the proof for inclusion or exclusion of a leaf in the tree.
      * Complexity is O(log(n)), where n is the number of elements in the tree.
      *
+     * @param hash1_ The hash function that accepts one argument.
      * @param hash2_ The hash function that accepts two arguments.
      * @param siblings_ The siblings of the leaf.
      * @param directionBits_ The direction bits of the leaf.
-     * @param leaf_ The leaf.
+     * @param element_ The element.
      * @return The calculated root hash from the proof.
      */
     function processProof(
+        function(bytes32) view returns (bytes32) hash1_,
         function(bytes32, bytes32) view returns (bytes32) hash2_,
         bytes32[] memory siblings_,
         uint256 directionBits_,
-        bytes32 leaf_
+        bytes32 element_
     ) internal view returns (bytes32) {
-        return _processProof(hash2_, siblings_, directionBits_, leaf_);
+        return _processProof(hash2_, siblings_, directionBits_, hash1_(element_));
     }
 
     /**
@@ -334,7 +337,7 @@ library IncrementalMerkleTree {
      * @param tree self.
      * @param siblings_ The siblings of the leaf.
      * @param directionBits_ The direction bits of the leaf.
-     * @param leaf_ The leaf.
+     * @param element_ The element.
      * @param root_ The root hash of the tree to verify against.
      * @return True if the proof is valid, false otherwise.
      */
@@ -342,10 +345,17 @@ library IncrementalMerkleTree {
         AddressIMT storage tree,
         bytes32[] memory siblings_,
         uint256 directionBits_,
-        bytes32 leaf_,
+        address element_,
         bytes32 root_
     ) internal view returns (bool) {
-        return _verifyProof(tree._tree, siblings_, directionBits_, leaf_, root_);
+        return
+            _verifyProof(
+                tree._tree,
+                siblings_,
+                directionBits_,
+                bytes32(uint256(uint160(element_))),
+                root_
+            );
     }
 
     /**
@@ -377,6 +387,8 @@ library IncrementalMerkleTree {
      ************************
      */
 
+    uint256 internal constant MAX_HEIGHT_HARD_CAP = 256;
+
     struct IMT {
         bytes32[] branches;
         uint256 leavesCount;
@@ -390,6 +402,7 @@ library IncrementalMerkleTree {
         uint256 currentHeight_ = _height(tree);
 
         if (height_ <= currentHeight_) revert NewHeightMustBeGreater(currentHeight_, height_);
+        if (height_ > MAX_HEIGHT_HARD_CAP) revert HeightExceedsHardCap(height_);
 
         tree.isStrictHeightSet = true;
 
@@ -412,12 +425,10 @@ library IncrementalMerkleTree {
     }
 
     function _add(IMT storage tree, bytes32 element_) private {
-        function(bytes32) view returns (bytes32) hash1_ = tree.isCustomHasherSet
-            ? tree.hash1
-            : _hash1;
-        function(bytes32, bytes32) view returns (bytes32) hash2_ = tree.isCustomHasherSet
-            ? tree.hash2
-            : _hash2;
+        function(bytes32) view returns (bytes32) hash1_ =
+            tree.isCustomHasherSet ? tree.hash1 : _hash1;
+        function(bytes32, bytes32) view returns (bytes32) hash2_ =
+            tree.isCustomHasherSet ? tree.hash2 : _hash2;
 
         bytes32 resultValue_ = hash1_(element_);
 
@@ -447,12 +458,10 @@ library IncrementalMerkleTree {
     }
 
     function _root(IMT storage tree) private view returns (bytes32) {
-        function(bytes32) view returns (bytes32) hash1_ = tree.isCustomHasherSet
-            ? tree.hash1
-            : _hash1;
-        function(bytes32, bytes32) view returns (bytes32) hash2_ = tree.isCustomHasherSet
-            ? tree.hash2
-            : _hash2;
+        function(bytes32) view returns (bytes32) hash1_ =
+            tree.isCustomHasherSet ? tree.hash1 : _hash1;
+        function(bytes32, bytes32) view returns (bytes32) hash2_ =
+            tree.isCustomHasherSet ? tree.hash2 : _hash2;
 
         uint256 treeHeight_ = tree.branches.length;
 
@@ -487,14 +496,15 @@ library IncrementalMerkleTree {
         IMT storage tree,
         bytes32[] memory siblings_,
         uint256 directionBits,
-        bytes32 leaf_,
+        bytes32 element_,
         bytes32 root_
     ) private view returns (bool) {
-        function(bytes32, bytes32) view returns (bytes32) hash2_ = tree.isCustomHasherSet
-            ? tree.hash2
-            : _hash2;
+        function(bytes32) view returns (bytes32) hash1_ =
+            tree.isCustomHasherSet ? tree.hash1 : _hash1;
+        function(bytes32, bytes32) view returns (bytes32) hash2_ =
+            tree.isCustomHasherSet ? tree.hash2 : _hash2;
 
-        return _processProof(hash2_, siblings_, directionBits, leaf_) == root_;
+        return _processProof(hash2_, siblings_, directionBits, hash1_(element_)) == root_;
     }
 
     function _processProof(
@@ -528,12 +538,10 @@ library IncrementalMerkleTree {
         IMT storage tree,
         uint256 height_
     ) private view returns (bytes32[] memory) {
-        function(bytes32) view returns (bytes32) hash1_ = tree.isCustomHasherSet
-            ? tree.hash1
-            : _hash1;
-        function(bytes32, bytes32) view returns (bytes32) hash2_ = tree.isCustomHasherSet
-            ? tree.hash2
-            : _hash2;
+        function(bytes32) view returns (bytes32) hash1_ =
+            tree.isCustomHasherSet ? tree.hash1 : _hash1;
+        function(bytes32, bytes32) view returns (bytes32) hash2_ =
+            tree.isCustomHasherSet ? tree.hash2 : _hash2;
 
         bytes32[] memory zeroHashes_ = new bytes32[](height_);
 

@@ -3,6 +3,7 @@ pragma solidity ^0.8.21;
 
 import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
 import {ERC7821} from "solady/src/accounts/ERC7821.sol";
@@ -15,8 +16,28 @@ import {IAccount} from "../interfaces/account-abstraction/erc-4337/IAccount.sol"
  *
  * A basic EIP-7702/ERC-4337 account implementation with ERC-7821 batching execution,
  * ERC-4337 sponsored transactions, and ERC-7947 recoverable trusted executor.
+ *
+ * IMPORTANT:
+ * The initialization is not access controlled. If the EIP-7702 delegation is submitted by a relayer or
+ * the initialization is done in a separate transaction, the authorization can be front-run and the account
+ * initialized with a malicious trusted executor. Restrict the initializer, e.g. to `msg.sender == address(this)`.
+ *
+ * The EIP-7702 storage persists across delegations. The trusted executor and recovery providers stay active
+ * after re-delegating back to this account, and a previous `Initializable` implementation may block the initialization.
+ *
+ * The EIP-7702 account key always retains full control. The recovery replaces only the trusted executor.
+ *
+ * The recovery providers must bind the proofs to the recovery subject, as `recoverAccess` is callable by anyone.
+ *
+ * The ERC-1271 `isValidSignature` accepts only the EIP-7702 account key signatures.
  */
-abstract contract ARecoverableAccount is IAccount, Initializable, AAccountRecovery, ERC7821 {
+abstract contract ARecoverableAccount is
+    IAccount,
+    IERC1271,
+    Initializable,
+    AAccountRecovery,
+    ERC7821
+{
     using Address for *;
 
     uint256 public constant SIG_VALIDATION_FAILED = 1;
@@ -107,6 +128,25 @@ abstract contract ARecoverableAccount is IAccount, Initializable, AAccountRecove
     }
 
     /**
+     * @notice The ERC-1271 signature validation. Only the EIP-7702 account key signatures are accepted.
+     * @param hash_ the signed hash.
+     * @param signature_ the signature of the hash.
+     * @return The ERC-1271 magic value if the signature is valid, `0xffffffff` otherwise.
+     */
+    function isValidSignature(
+        bytes32 hash_,
+        bytes memory signature_
+    ) public view virtual returns (bytes4) {
+        (address recovered_, ECDSA.RecoverError error_, ) = ECDSA.tryRecover(hash_, signature_);
+
+        if (error_ == ECDSA.RecoverError.NoError && recovered_ == address(this)) {
+            return IERC1271.isValidSignature.selector;
+        }
+
+        return 0xffffffff;
+    }
+
+    /**
      * @notice A function to retrieve the current trusted executor.
      * @return The address of the current trusted executor.
      */
@@ -185,15 +225,15 @@ abstract contract ARecoverableAccount is IAccount, Initializable, AAccountRecove
         PackedUserOperation calldata userOp_,
         bytes32 userOpHash_
     ) internal virtual returns (uint256 validationData_) {
-        // For gas estimation bundler sets signature as empty
-        // and we need to avoid reverting in this case
-        if (userOp_.signature.length < 65) {
-            return SIG_VALIDATION_FAILED;
-        }
+        (address recovered_, ECDSA.RecoverError error_, ) = ECDSA.tryRecover(
+            userOpHash_,
+            userOp_.signature
+        );
 
-        address recovered_ = ECDSA.recover(userOpHash_, userOp_.signature);
-
-        if (recovered_ == address(this) || recovered_ == trustedExecutor()) {
+        if (
+            error_ == ECDSA.RecoverError.NoError &&
+            (recovered_ == address(this) || recovered_ == trustedExecutor())
+        ) {
             return SIG_VALIDATION_SUCCESS;
         }
 

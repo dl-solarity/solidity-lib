@@ -4,7 +4,7 @@ pragma solidity ^0.8.21;
 /**
  * @notice Dynamic Set Library
  *
- * This library provides implementation of two sets with dynamic data types: `BytesSet` and `StingSet`.
+ * This library provides implementation of two sets with dynamic data types: `BytesSet` and `StringSet`.
  * The library can also be used to create sets that store custom structures via ABI encoding.
  *
  * ## Usage example:
@@ -162,9 +162,11 @@ library DynamicSet {
     }
 
     function _add(Set storage set, bytes memory value_) internal returns (bool) {
-        if (!_contains(set, value_)) {
+        bytes32 valueKey_ = keccak256(value_);
+
+        if (set._indexes[valueKey_] == 0) {
             set._values.push(value_);
-            set._indexes[keccak256(value_)] = set._values.length;
+            set._indexes[valueKey_] = set._values.length;
 
             return true;
         } else {

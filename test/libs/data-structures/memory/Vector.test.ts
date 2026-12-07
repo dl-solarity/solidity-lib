@@ -47,6 +47,10 @@ describe("Vector", () => {
       await expect(vector.testEmptySet()).to.be.revertedWithCustomError(vector, "IndexOutOfBounds").withArgs(1, 0);
       await expect(vector.testEmptyAt()).to.be.revertedWithCustomError(vector, "IndexOutOfBounds").withArgs(0, 0);
     });
+
+    it("should not create an oversized vector", async () => {
+      await expect(vector.testOversizedNew()).to.be.revertedWithPanic(0x41);
+    });
   });
 
   describe("uint vector", () => {

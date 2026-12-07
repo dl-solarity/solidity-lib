@@ -5,7 +5,7 @@ import { Reverter } from "@test-helpers";
 
 import type { EC256Mock } from "@ethers-v6";
 
-import { secp256k1 } from "@noble/curves/secp256k1";
+import { secp256k1 } from "@noble/curves/secp256k1.js";
 
 const { ethers, networkHelpers } = await hre.network.connect();
 
@@ -44,6 +44,24 @@ describe("EC256", () => {
 
       expect(await ec256.negatePoint(p.toAffine())).to.be.deep.equal([p.x, secp256k1.Point.CURVE().p - p.y]);
       expect(await ec256.negatePoint({ x: 15, y: 0 })).to.be.deep.equal([15, 0]);
+    });
+  });
+
+  describe("jacobian", () => {
+    const g = { x: secp256k1.Point.BASE.x, y: secp256k1.Point.BASE.y, z: 1n };
+    const infinity = { x: 0n, y: 0n, z: 0n };
+
+    it("should handle the point at infinity", async () => {
+      expect(await ec256.jAddPoint(infinity, g)).to.deep.equal([g.x, g.y, g.z]);
+      expect(await ec256.jAddPoint(g, infinity)).to.deep.equal([g.x, g.y, g.z]);
+      expect(await ec256.jDoublePoint(infinity)).to.deep.equal([0n, 0n, 0n]);
+      expect(await ec256.jEqual(infinity, g)).to.be.false;
+    });
+
+    it("should multiply point correctly", async () => {
+      const p = secp256k1.Point.BASE.multiply(123n);
+
+      expect(await ec256.multShamir(secp256k1.Point.BASE.toAffine(), 123n)).to.deep.equal([p.x, p.y]);
     });
   });
 

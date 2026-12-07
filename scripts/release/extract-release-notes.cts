@@ -4,10 +4,13 @@ import fs from "fs";
 
 import { getChangelogPath, getPkgPath, readJSON } from "./helpers/index.cts";
 
-export default function extractReleaseNotes({ version }: { version?: string } = {}): string {
+export default function extractReleaseNotes({
+  version,
+}: { version?: string } = {}): string {
   const changelog = fs.readFileSync(getChangelogPath(), "utf8");
 
-  const pkgVersion = version || readJSON<{ version: string }>(getPkgPath()).version;
+  const pkgVersion =
+    version || readJSON<{ version: string }>(getPkgPath()).version;
   const escapedVersion = pkgVersion.replace(/\./g, "\\.");
   const header = new RegExp(`^##\\s*\\[${escapedVersion}\\]\\s*$`, "m");
 

@@ -7,12 +7,12 @@ pragma solidity ^0.8.21;
  * Gas usage for adding and updating 100 elements to an IndexedMT with the keccak256 and poseidon hash functions is detailed below:
  *
  * Keccak256:
- * - CMT.add - 249k
- * - CMT.update - 250k
+ * - IndexedMT.add - 251k
+ * - IndexedMT.update - 251k
  *
  * Poseidon:
- * - CMT.add - 1.13m
- * - CMT.update - 1.13m
+ * - IndexedMT.add - 1.24m
+ * - IndexedMT.update - 1.24m
  *
  * Custom hashing functions can be provided before initialization to change how nodes and
  * leaves are hashed (useful for e.g. Poseidon-based hashing in zk environments). Default
@@ -66,7 +66,7 @@ library IndexedMerkleTree {
      * - Must be called before the tree is initialized.
      *
      * @param tree self.
-     * @param hashFunctions_ The hash function container (hash2 and hash4).
+     * @param hashFunctions_ The hash function container (hash2 and hash5).
      */
     function setHashers(UintIndexedMT storage tree, HashFunctions memory hashFunctions_) internal {
         _setHashers(tree._indexedMT, hashFunctions_);
@@ -157,7 +157,7 @@ library IndexedMerkleTree {
      * @return The computed root when hashing the proof values using default hash functions.
      */
     function processProof(Proof memory proof_) internal view returns (bytes32) {
-        return _processProof(proof_, HashFunctions({hash2: _hash2, hash4: _hash4}));
+        return _processProof(proof_, HashFunctions({hash2: _hash2, hash5: _hash5}));
     }
 
     /**
@@ -287,7 +287,7 @@ library IndexedMerkleTree {
      * - Must be called before the tree is initialized.
      *
      * @param tree self.
-     * @param hashFunctions_ The hash function container (hash2 and hash4).
+     * @param hashFunctions_ The hash function container (hash2 and hash5).
      */
     function setHashers(
         Bytes32IndexedMT storage tree,
@@ -481,7 +481,7 @@ library IndexedMerkleTree {
      * - Must be called before the tree is initialized.
      *
      * @param tree self.
-     * @param hashFunctions_ The hash function container (hash2 and hash4).
+     * @param hashFunctions_ The hash function container (hash2 and hash5).
      */
     function setHashers(
         AddressIndexedMT storage tree,
@@ -681,7 +681,7 @@ library IndexedMerkleTree {
      * @param levelsCount current number of levels present in the tree (>= 1 after init).
      * @param isCustomHasherSet true when caller provided custom hash functions before init.
      * @param hash2 A two-input hash function used to hash node pairs.
-     * @param hash4 A four-input hash function used to hash leaf metadata (active flag, idx, value, nextIndex).
+     * @param hash5 A five-input hash function used to hash leaf metadata (active flag, idx, value, nextIndex, nextValue).
      */
     struct IndexedMT {
         LeafData[] leavesData;
@@ -689,7 +689,7 @@ library IndexedMerkleTree {
         uint256 levelsCount;
         bool isCustomHasherSet;
         function(bytes32, bytes32) view returns (bytes32) hash2;
-        function(bytes32, bytes32, bytes32, bytes32) view returns (bytes32) hash4;
+        function(bytes32, bytes32, bytes32, bytes32, bytes32) view returns (bytes32) hash5;
     }
 
     /**
@@ -697,7 +697,7 @@ library IndexedMerkleTree {
      */
     struct HashFunctions {
         function(bytes32, bytes32) view returns (bytes32) hash2;
-        function(bytes32, bytes32, bytes32, bytes32) view returns (bytes32) hash4;
+        function(bytes32, bytes32, bytes32, bytes32, bytes32) view returns (bytes32) hash5;
     }
 
     /**
@@ -709,6 +709,8 @@ library IndexedMerkleTree {
      * @param index The leaf index (position) within the leaves level used to compute the proof.
      * @param value The stored value for the leaf referenced by `index` (or candidate value for an exclusion check).
      * @param nextLeafIndex For the indexed tree the leaf contains a pointer to the next leaf; used when hashing leaves.
+     * @param nextLeafValue The value of the next leaf (ZERO_HASH when none); used when hashing leaves.
+     * @param nonExistenceValue The value proven to be absent from the tree, if `existence` is false.
      */
     struct Proof {
         bytes32 root;
@@ -717,6 +719,8 @@ library IndexedMerkleTree {
         uint256 index;
         bytes32 value;
         uint256 nextLeafIndex;
+        bytes32 nextLeafValue;
+        bytes32 nonExistenceValue;
     }
 
     /**
@@ -752,7 +756,7 @@ library IndexedMerkleTree {
         if (_isInitialized(tree)) revert IndexedMerkleTreeAlreadyInitialized();
 
         tree.leavesData.push(LeafData({value: ZERO_HASH, nextLeafIndex: ZERO_IDX}));
-        tree.nodes[LEAVES_LEVEL].push(_hashLeaf(0, 0, 0, true, _getHashFunctions(tree).hash4));
+        tree.nodes[LEAVES_LEVEL].push(_hashLeaf(0, 0, 0, 0, true, _getHashFunctions(tree).hash5));
 
         tree.levelsCount++;
     }
@@ -767,7 +771,7 @@ library IndexedMerkleTree {
         tree.isCustomHasherSet = true;
 
         tree.hash2 = hashFunctions_.hash2;
-        tree.hash4 = hashFunctions_.hash4;
+        tree.hash5 = hashFunctions_.hash5;
     }
 
     /**
@@ -785,11 +789,8 @@ library IndexedMerkleTree {
         uint256 nextLeafIndex_ = _checkLowLeaf(tree, value_, lowLeafIndex_);
         uint256 newLeafIndex_ = _getLeavesCount(tree);
 
+        _pushLeaf(tree, newLeafIndex_, LeafData({value: value_, nextLeafIndex: nextLeafIndex_}));
         _updateNextLeafIndex(tree, lowLeafIndex_, newLeafIndex_);
-
-        LeafData memory newLeafData_ = LeafData({value: value_, nextLeafIndex: nextLeafIndex_});
-
-        _pushLeaf(tree, newLeafIndex_, newLeafData_);
 
         return newLeafIndex_;
     }
@@ -821,6 +822,16 @@ library IndexedMerkleTree {
             _updateNextLeafIndex(tree, newLowLeafIndex_, leafIndex_);
             _updateNextLeafIndex(tree, leafIndex_, newNextLeafIndex_);
         } else {
+            uint256 nextLeafIndex_ = _getLeafNextIndex(tree, leafIndex_);
+
+            require(
+                _getLeafData(tree, currentLowLeafIndex_).value < newValue_ &&
+                    (nextLeafIndex_ == ZERO_IDX ||
+                        _getLeafData(tree, nextLeafIndex_).value > newValue_),
+                InvalidLowLeaf(currentLowLeafIndex_, newValue_)
+            );
+
+            _updateMerkleHashes(tree, currentLowLeafIndex_);
             _updateMerkleHashes(tree, leafIndex_);
         }
     }
@@ -841,13 +852,7 @@ library IndexedMerkleTree {
             bytes32 currentLevelNodeHash_;
 
             if (i == LEAVES_LEVEL) {
-                currentLevelNodeHash_ = _hashLeaf(
-                    levelIndex_,
-                    leafData_.value,
-                    leafData_.nextLeafIndex,
-                    true,
-                    hashFunctions_.hash4
-                );
+                currentLevelNodeHash_ = _calculateLeafHash(tree, levelIndex_, hashFunctions_);
             } else {
                 currentLevelNodeHash_ = _calculateNodeHash(tree, levelIndex_, i, hashFunctions_);
             }
@@ -888,15 +893,7 @@ library IndexedMerkleTree {
             bytes32 currentLevelNodeHash_;
 
             if (i == LEAVES_LEVEL) {
-                LeafData memory leafData_ = _getLeafData(tree, levelIndex_);
-
-                currentLevelNodeHash_ = _hashLeaf(
-                    levelIndex_,
-                    leafData_.value,
-                    leafData_.nextLeafIndex,
-                    true,
-                    hashFunctions_.hash4
-                );
+                currentLevelNodeHash_ = _calculateLeafHash(tree, levelIndex_, hashFunctions_);
             } else {
                 currentLevelNodeHash_ = _calculateNodeHash(tree, levelIndex_, i, hashFunctions_);
             }
@@ -920,12 +917,16 @@ library IndexedMerkleTree {
             existence: false,
             index: index_,
             value: leafData_.value,
-            nextLeafIndex: leafData_.nextLeafIndex
+            nextLeafIndex: leafData_.nextLeafIndex,
+            nextLeafValue: tree.leavesData[leafData_.nextLeafIndex].value,
+            nonExistenceValue: ZERO_HASH
         });
 
         if (leafData_.value == value_) {
             proof_.existence = true;
-        } else if (!_isLowLeaf(tree, value_, index_)) {
+        } else if (_isLowLeaf(tree, value_, index_)) {
+            proof_.nonExistenceValue = value_;
+        } else {
             revert InvalidProofIndex(index_, value_);
         }
 
@@ -934,13 +935,13 @@ library IndexedMerkleTree {
         uint256 parentIndex_ = index_;
 
         for (uint256 i = 0; i < proof_.siblings.length; ++i) {
-            uint256 currentLevelIndex_ = parentIndex_ % 2 == 0
-                ? parentIndex_ + 1
-                : parentIndex_ - 1;
+            uint256 currentLevelIndex_ =
+                parentIndex_ % 2 == 0 ? parentIndex_ + 1 : parentIndex_ - 1;
 
-            proof_.siblings[i] = currentLevelIndex_ < _getLevelNodesCount(tree, i)
-                ? tree.nodes[i][currentLevelIndex_]
-                : _getZeroNodeHash(i, hashFunctions_);
+            proof_.siblings[i] =
+                currentLevelIndex_ < _getLevelNodesCount(tree, i)
+                    ? tree.nodes[i][currentLevelIndex_]
+                    : _getZeroNodeHash(i, hashFunctions_);
 
             parentIndex_ /= 2;
         }
@@ -959,12 +960,22 @@ library IndexedMerkleTree {
         Proof memory proof_,
         HashFunctions memory hashFunctions_
     ) private view returns (bytes32) {
+        if (
+            !proof_.existence &&
+            !(proof_.value < proof_.nonExistenceValue &&
+                (proof_.nextLeafIndex == ZERO_IDX ||
+                    proof_.nextLeafValue > proof_.nonExistenceValue))
+        ) {
+            return ZERO_HASH;
+        }
+
         bytes32 computedHash_ = _hashLeaf(
             proof_.index,
             proof_.value,
             proof_.nextLeafIndex,
+            proof_.nextLeafValue,
             true,
-            hashFunctions_.hash4
+            hashFunctions_.hash5
         );
 
         for (uint256 i = 0; i < proof_.siblings.length; ++i) {
@@ -1023,6 +1034,28 @@ library IndexedMerkleTree {
         return tree.leavesData[index_].nextLeafIndex;
     }
 
+    /**
+     * @dev The sentinel leaf value is ZERO_HASH, so the last leaf commits to ZERO_HASH as its next value.
+     */
+    function _calculateLeafHash(
+        IndexedMT storage tree,
+        uint256 index_,
+        HashFunctions memory hashFunctions_
+    ) private view returns (bytes32) {
+        LeafData storage leafData_ = tree.leavesData[index_];
+        uint256 nextLeafIndex_ = leafData_.nextLeafIndex;
+
+        return
+            _hashLeaf(
+                index_,
+                leafData_.value,
+                nextLeafIndex_,
+                tree.leavesData[nextLeafIndex_].value,
+                true,
+                hashFunctions_.hash5
+            );
+    }
+
     function _calculateNodeHash(
         IndexedMT storage tree,
         uint256 index_,
@@ -1034,9 +1067,10 @@ library IndexedMerkleTree {
         uint256 rightChild_ = index_ * 2 + 1;
 
         bytes32 leftChildHash_ = _getNodeHash(tree, leftChild_, childrenLevel_);
-        bytes32 rightChildHash_ = rightChild_ < _getLevelNodesCount(tree, childrenLevel_)
-            ? _getNodeHash(tree, rightChild_, childrenLevel_)
-            : _getZeroNodeHash(childrenLevel_, hashFunctions_);
+        bytes32 rightChildHash_ =
+            rightChild_ < _getLevelNodesCount(tree, childrenLevel_)
+                ? _getNodeHash(tree, rightChild_, childrenLevel_)
+                : _getZeroNodeHash(childrenLevel_, hashFunctions_);
 
         return _hashNode(leftChildHash_, rightChildHash_, hashFunctions_.hash2);
     }
@@ -1104,7 +1138,7 @@ library IndexedMerkleTree {
         HashFunctions memory hashFunctions_
     ) private view returns (bytes32) {
         if (level_ == 0) {
-            return _hashLeaf(0, 0, 0, false, hashFunctions_.hash4);
+            return _hashLeaf(0, 0, 0, 0, false, hashFunctions_.hash5);
         }
 
         bytes32 prevLevelNodeHash_ = _getZeroNodeHash(level_ - 1, hashFunctions_);
@@ -1124,15 +1158,17 @@ library IndexedMerkleTree {
         uint256 leafIndex_,
         bytes32 value_,
         uint256 nextLeafIndex_,
+        bytes32 nextLeafValue_,
         bool isActive_,
-        function(bytes32, bytes32, bytes32, bytes32) view returns (bytes32) hash4_
+        function(bytes32, bytes32, bytes32, bytes32, bytes32) view returns (bytes32) hash5_
     ) private view returns (bytes32) {
         return
-            hash4_(
+            hash5_(
                 bytes32(uint256(isActive_ ? 1 : 0)),
                 bytes32(leafIndex_),
                 value_,
-                bytes32(nextLeafIndex_)
+                bytes32(nextLeafIndex_),
+                nextLeafValue_
             );
     }
 
@@ -1142,7 +1178,7 @@ library IndexedMerkleTree {
         return
             HashFunctions({
                 hash2: tree.isCustomHasherSet ? tree.hash2 : _hash2,
-                hash4: tree.isCustomHasherSet ? tree.hash4 : _hash4
+                hash5: tree.isCustomHasherSet ? tree.hash5 : _hash5
             });
     }
 
@@ -1158,11 +1194,12 @@ library IndexedMerkleTree {
     /**
      * @dev The decision not to update the free memory pointer is due to the temporary nature of the hash arguments.
      */
-    function _hash4(
+    function _hash5(
         bytes32 a_,
         bytes32 b_,
         bytes32 c_,
-        bytes32 d_
+        bytes32 d_,
+        bytes32 e_
     ) private pure returns (bytes32 result_) {
         assembly {
             let freePtr_ := mload(64)
@@ -1171,8 +1208,9 @@ library IndexedMerkleTree {
             mstore(add(freePtr_, 32), b_)
             mstore(add(freePtr_, 64), c_)
             mstore(add(freePtr_, 96), d_)
+            mstore(add(freePtr_, 128), e_)
 
-            result_ := keccak256(freePtr_, 128)
+            result_ := keccak256(freePtr_, 160)
         }
     }
 }
