@@ -1,6 +1,6 @@
 # Changelog
 
-## [minor]
+## [3.4.0]
 
 - Updated dependencies: OpenZeppelin `5.6.1`, solady `0.1.27`, Hardhat `3.24.0`.
 - Added EIP-7951 P-256 precompile support to `ECDSA256`.
