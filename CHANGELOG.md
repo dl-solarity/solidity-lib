@@ -1,5 +1,9 @@
 # Changelog
 
+## [patch]
+
+- Fixed `U512` `modadd` dropping the sum overflow bit.
+
 ## [3.4.0]
 
 - Updated dependencies: OpenZeppelin `5.6.1`, solady `0.1.27`, Hardhat `3.24.0`.

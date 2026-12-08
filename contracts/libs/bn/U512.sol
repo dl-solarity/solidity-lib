@@ -14,7 +14,7 @@ type call512 is uint256;
  * | mul         | 350 gas      | 350 gas      |
  * | mod         | 680 gas      | 980 gas      |
  * | modinv      | 6080 gas     | 66155 gas    |
- * | modadd      | 778 gas      | 1078 gas     |
+ * | modadd      | 802 gas      | 1102 gas     |
  * | redadd      | 460 gas      | 465 gas      |
  * | modmul      | 1170 gas     | 1482 gas     |
  * | modsub      | 1039 gas     | 1334 gas     |
@@ -1393,15 +1393,19 @@ library U512 {
         unchecked {
             assembly {
                 let aWord_ := mload(add(a_, 0x20))
-                let sum_ := add(aWord_, mload(add(b_, 0x20)))
+                let lo_ := add(aWord_, mload(add(b_, 0x20)))
+                let carry_ := lt(lo_, aWord_)
 
-                mstore(add(call_, 0xA0), sum_)
+                aWord_ := mload(a_)
+                let hi_ := add(aWord_, mload(b_))
+                let overflowed_ := lt(hi_, aWord_)
 
-                sum_ := gt(aWord_, sum_)
-                sum_ := add(sum_, add(mload(a_), mload(b_)))
+                hi_ := add(hi_, carry_)
+                overflowed_ := or(overflowed_, lt(hi_, carry_))
 
-                mstore(add(call_, 0x80), sum_)
-                mstore(add(call_, 0x60), gt(mload(a_), sum_))
+                mstore(add(call_, 0xA0), lo_)
+                mstore(add(call_, 0x80), hi_)
+                mstore(add(call_, 0x60), overflowed_)
 
                 mstore(call_, 0x60)
                 mstore(add(call_, 0x20), 0x20)

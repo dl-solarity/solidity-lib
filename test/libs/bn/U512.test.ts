@@ -280,6 +280,12 @@ describe("U512", () => {
       expect(await u512.modaddAssign(a, b, m)).to.equal(modadd(a, b, m));
       expect(await u512.modaddAssignTo(a, b, m, to)).to.equal(modadd(a, b, m));
     }
+
+    const a = toBytes(1n);
+    const b = toBytes((1n << 512n) - 1n);
+    const m = toBytes(3n);
+
+    expect(await u512.modadd(a, b, m)).to.equal(toBytes(1n));
   });
 
   it("redadd test", async () => {
