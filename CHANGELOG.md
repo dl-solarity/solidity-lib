@@ -1,6 +1,6 @@
 # Changelog
 
-## [patch]
+## [3.4.1]
 
 - Fixed `U512` `modadd` dropping the sum overflow bit.
 
