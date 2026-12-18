@@ -56,6 +56,13 @@ contract ED256Mock {
         return babyJubJub.pEqual(p1_.toProjective(), p2_.toProjective());
     }
 
+    function pEqual(
+        ED256.PPoint memory p1_,
+        ED256.PPoint memory p2_
+    ) external view returns (bool result_) {
+        return babyJubJub.pEqual(p1_, p2_);
+    }
+
     function negatePoint(ED256.APoint memory p_) external view returns (ED256.APoint memory) {
         return babyJubJub.toAffine(babyJubJub.pNegatePoint(p_.toProjective()));
     }
@@ -95,5 +102,21 @@ contract ED256Mock {
             babyJubJub.toAffine(
                 babyJubJub.pMultShamir2(p1_.toProjective(), p2_.toProjective(), scalar1_, scalar2_)
             );
+    }
+
+    function pMultShamir(
+        ED256.APoint memory p_,
+        uint256 scalar_
+    ) external view returns (ED256.PPoint memory) {
+        return babyJubJub.pMultShamir(p_.toProjective(), scalar_);
+    }
+
+    function pMultShamir2(
+        ED256.APoint memory p1_,
+        ED256.APoint memory p2_,
+        uint256 scalar1_,
+        uint256 scalar2_
+    ) external view returns (ED256.PPoint memory) {
+        return babyJubJub.pMultShamir2(p1_.toProjective(), p2_.toProjective(), scalar1_, scalar2_);
     }
 }

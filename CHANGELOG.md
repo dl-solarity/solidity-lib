@@ -1,5 +1,10 @@
 # Changelog
 
+## [patch]
+
+- Fixed `ED256` `pEqual` treating the all-zero point as equal to every point.
+- Fixed `pMultShamir` and `pMultShamir2` returning the all-zero point instead of infinity.
+
 ## [3.4.1]
 
 - Fixed `U512` `modadd` dropping the sum overflow bit.
