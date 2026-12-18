@@ -77,6 +77,15 @@ describe("ED256", () => {
       expect(await babyJubJub.isProjectiveInfinity(invalidProjectiveInfinity1)).to.be.false;
       expect(await babyJubJub.isProjectiveInfinity(invalidProjectiveInfinity2)).to.be.false;
     });
+
+    it("should compare infinity points correctly", async () => {
+      const zero = { x: 0, y: 0, z: 0 };
+      const base = { x: Base8[0], y: Base8[1], z: 1 };
+
+      expect(await babyJubJub.pEqual(zero, base)).to.be.false;
+      expect(await babyJubJub.pEqual(base, zero)).to.be.false;
+      expect(await babyJubJub.pEqual({ x: 0, y: 1, z: 1 }, { x: 0, y: 6, z: 6 })).to.be.true;
+    });
   });
 
   describe("negatePoint", () => {
@@ -130,6 +139,21 @@ describe("ED256", () => {
       expect(await babyJubJub.multShamir({ x: p[0], y: p[1] }, 15)).to.be.deep.equal(mulPointEscalar(p, 15n));
       expect(await babyJubJub.multShamir({ x: p[0], y: p[1] }, p[0])).to.be.deep.equal(mulPointEscalar(p, p[0]));
     });
+
+    it("should return non-zero infinity point", async () => {
+      const curveParams = await babyJubJub.babyJubJub();
+
+      const results = [
+        await babyJubJub.pMultShamir({ x: Base8[0], y: Base8[1] }, 0),
+        await babyJubJub.pMultShamir({ x: 0, y: 1 }, 5),
+        await babyJubJub.pMultShamir({ x: 0, y: curveParams.p - 1n }, 2),
+      ];
+
+      for (const result of results) {
+        expect(await babyJubJub.isProjectiveInfinity({ x: result.x, y: result.y, z: result.z })).to.be.true;
+        expect(result.z).to.not.equal(0n);
+      }
+    });
   });
 
   describe("multShamir2", () => {
@@ -146,6 +170,18 @@ describe("ED256", () => {
 
       expect(p3).to.be.deep.equal(p4);
       expect(await babyJubJub.equal({ x: p4[0], y: p4[1] }, { x: p5[0], y: p5[1] })).to.be.false;
+    });
+
+    it("should return non-zero infinity point", async () => {
+      const results = [
+        await babyJubJub.pMultShamir2({ x: Base8[0], y: Base8[1] }, { x: p[0], y: p[1] }, 0, 0),
+        await babyJubJub.pMultShamir2({ x: 0, y: 1 }, { x: 0, y: 1 }, 3, 5),
+      ];
+
+      for (const result of results) {
+        expect(await babyJubJub.isProjectiveInfinity({ x: result.x, y: result.y, z: result.z })).to.be.true;
+        expect(result.z).to.not.equal(0n);
+      }
     });
   });
 });

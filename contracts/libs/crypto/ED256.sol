@@ -151,6 +151,10 @@ library ED256 {
         PPoint memory pPoint1_,
         PPoint memory pPoint2_
     ) internal pure returns (bool result_) {
+        if (isProjectiveInfinity(pPoint1_) || isProjectiveInfinity(pPoint2_)) {
+            return isProjectiveInfinity(pPoint1_) && isProjectiveInfinity(pPoint2_);
+        }
+
         uint256 p_ = ec.p;
 
         return
@@ -190,6 +194,8 @@ library ED256 {
             uint256 a_ = ec.a;
             uint256 d_ = ec.d;
 
+            pPoint2_ = pInfinity();
+
             for (uint256 i = 0; i < 64; ++i) {
                 _pDouble(pPoint2_, p_, a_, pPoint2_);
                 _pDouble(pPoint2_, p_, a_, pPoint2_);
@@ -227,6 +233,8 @@ library ED256 {
             uint256 p_ = ec.p;
             uint256 a_ = ec.a;
             uint256 d_ = ec.d;
+
+            pPoint3_ = pInfinity();
 
             for (uint256 i = 0; i < 128; ++i) {
                 _pDouble(pPoint3_, p_, a_, pPoint3_);
